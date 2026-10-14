@@ -1,47 +1,46 @@
+/* Responsive Agro-AI chat: keep the composer visible and scroll only messages. */
 .chat-container {
     width: 100%;
-    height: calc(100dvh - 115px);
-    min-height: 420px;
+    height: calc(100dvh - 145px);
+    min-height: 320px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
     overflow: hidden;
+    min-width: 0;
 }
 .chat-box {
     flex: 1 1 auto;
-    overflow: visible;
-    padding: 15px;
-    max-height: none;
-    scrollbar-width: none;
     min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 15px;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
 }
 .message {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     margin-bottom: 15px;
+    min-width: 0;
 }
-.user-message {
-    justify-content: flex-start;
-}
-.bot-message {
-    justify-content: flex-end;
-}
+.user-message { justify-content: flex-start; }
+.bot-message { justify-content: flex-end; }
 .message .content {
-    max-width: 60%;
-    padding: 10px;
+    max-width: min(78%, 900px);
+    min-width: 0;
+    padding: 10px 12px;
     border-radius: 15px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.55;
 }
-.user-message .content {
-    background-color: #33621c;
-    color: white;
-    border-top-left-radius: 0;
-}
-.bot-message .content {
-    background-color: #e9ecef;
-    color: black;
-    border-top-right-radius: 0;
-}
+.user-message .content { background-color: #33621c; color: white; border-top-left-radius: 0; }
+.bot-message .content { background-color: #e9ecef; color: #111; border-top-right-radius: 0; }
 .message img {
+    flex: 0 0 40px;
     width: 40px;
     height: 40px;
     border-radius: 50%;
@@ -51,164 +50,51 @@
 .input-box {
     padding: 10px;
     border-top: 1px solid #ddd;
-    position: sticky;
-    bottom: 0;
+    position: relative;
+    bottom: auto;
     width: 100%;
     flex: 0 0 auto;
     background: #fff;
     z-index: 5;
 }
-
-#sendMessage{
-    width: 10vw;
-    margin-left: 1vw;
-    background-color: #33621c;
-    color: white;
-}
-
-#newChatBotWindow{
-    height: 80vh;
+#userInput { min-width: 0; width: 100%; }
+#sendMessage { flex: 0 0 auto; min-width: 84px; background-color: #33621c; color: white; }
+#newChatBotWindow {
+    min-height: 100%;
     text-align: center;
     margin: auto;
     display: flex !important;
     justify-content: center;
     align-items: center;
     flex-direction: column;
+    padding: 20px;
 }
-
-#chatbot-gif{
-    height: 19vh !important;
-    width: 9vw !important;
-}
-
-#chatbot-desc{
-    opacity: 0.7;
-}
-
-
-.typing-dots {
-    display: flex;
-    gap: 5px;
-}
-
-.typing-dots span {
-    font-size: 24px;
-    font-weight: bold;
-    opacity: 0.4;
-    animation: typing 1.5s infinite ease-in-out;
-}
-
-.typing-dots span:nth-child(1) {
-    animation-delay: 0s;
-}
-.typing-dots span:nth-child(2) {
-    animation-delay: 0.2s;
-}
-.typing-dots span:nth-child(3) {
-    animation-delay: 0.4s;
-}
-
-@keyframes typing {
-    0% { opacity: 0.4; transform: translateY(0px); }
-    50% { opacity: 1; transform: translateY(-5px); }
-    100% { opacity: 0.4; transform: translateY(0px); }
-}
-
-
+#chatbot-gif { height: 19vh !important; width: min(160px, 30vw) !important; object-fit: contain; }
+#chatbot-desc { opacity: .7; max-width: 42rem; }
+.typing-dots { display: flex; gap: 5px; }
+.typing-dots span { font-size: 24px; font-weight: bold; opacity: .4; animation: typing 1.5s infinite ease-in-out; }
+.typing-dots span:nth-child(1) { animation-delay: 0s; }
+.typing-dots span:nth-child(2) { animation-delay: .2s; }
+.typing-dots span:nth-child(3) { animation-delay: .4s; }
+@keyframes typing { 0%,100% { opacity: .4; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-5px); } }
 @media (max-width: 768px) {
-    #chatbot-gif {
-        height: 18vh !important;
-        width: 20vw !important;
-    }
-
-    #chatbot-desc {
-        font-size: 14px;
-    }
-
-    #sendMessage {
-        width: 20vw;
-    }
-
-    .message .content {
-        max-width: 75%;
-    }
+    .chat-container { height: calc(100dvh - 125px); min-height: 280px; }
+    .chat-box { padding: 10px 8px; }
+    .input-box { padding: 8px; }
+    .message .content { max-width: 84%; }
+    .message img { flex-basis: 32px; width: 32px; height: 32px; margin: 0 6px; }
+    #chatbot-desc { font-size: 14px; }
 }
-
-@media (max-width: 576px) {
-    #chatbot-gif {
-        height: 17vh !important;
-        width: 25vw !important;
-    }
-
-    .chat-container {
-        padding: 5px;
-    }
-
-    #chatbot-desc {
-        font-size: 13px;
-    }
-
-    #sendMessage {
-        width: 22vw;
-    }
-
-    .message .content {
-        max-width: 80%;
-    }
+@media (max-width: 480px) {
+    .chat-container { height: calc(100dvh - 110px); min-height: 250px; }
+    .message .content { max-width: calc(100% - 48px); padding: 9px; font-size: 14px; }
+    .message img { flex-basis: 28px; width: 28px; height: 28px; margin: 0 5px; }
+    #sendMessage { min-width: 68px; padding-inline: 10px; }
+    #chatbot-title { font-size: 18px; }
+    #chatbot-desc { font-size: 12px; }
 }
-
-@media (max-width: 400px) {
-    #chatbot-gif {
-        height: 15vh !important;
-        width: 30vw !important;
-    }
-
-    #chatbot-title {
-        font-size: 18px;
-    }
-
-    #chatbot-desc {
-        font-size: 12px;
-    }
-
-    #sendMessage {
-        width: 25vw;
-        font-size: 14px;
-    }
-
-    .message .content {
-        max-width: 85%;
-        font-size: 14px;
-    }
+@media (max-height: 520px) {
+    .chat-container { height: calc(100dvh - 95px); min-height: 200px; }
+    #newChatBotWindow { padding: 8px; }
+    #chatbot-gif { height: 15vh !important; }
 }
-
-@media (max-width: 320px) {
-    #chatbot-gif {
-        height: 14vh !important;
-        width: 35vw !important;
-    }
-
-    #chatbot-title {
-        font-size: 16px;
-    }
-
-    #chatbot-desc {
-        font-size: 11px;
-    }
-
-    #sendMessage {
-        width: 28vw;
-        font-size: 13px;
-    }
-
-    .message .content {
-        max-width: 90%;
-        font-size: 13px;
-    }
-}
-
-/* Responsive chat layout: keep the composer visible without a nested scrollbar. */
-#chatBox { overflow: visible !important; max-height: none !important; }
-#userInput { min-width: 0; }
-@media (max-height: 650px) { .chat-container { height: auto; min-height: calc(100dvh - 125px); } }
-@media (max-width: 768px) { .input-box { padding: 8px; } .message .content { max-width: 85%; overflow-wrap: anywhere; } }
