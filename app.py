@@ -610,7 +610,10 @@ def api_diagnosis_progress(progress_id):
     """Return the minimal processing stage for the active home-page diagnosis."""
     with _DIAGNOSIS_PROGRESS_LOCK:
         state = _DIAGNOSIS_PROGRESS.get(progress_id, 'checking')
-        if state in ('generating', 'rejected', 'failed'):
+        # Keep 'generating' available until the diagnosis request finishes.
+        # This prevents overlapping progress polls from consuming the one-time
+        # state before the browser has received it.
+        if state in ('rejected', 'failed', 'complete'):
             _DIAGNOSIS_PROGRESS.pop(progress_id, None)
     return jsonify({'stage': state})
 
@@ -670,6 +673,9 @@ def api_predict_disease():
             weather_info=weather_info,
             crop=result.get('crop') or selected_crop
         )
+        if progress_id and len(progress_id) <= 80:
+            with _DIAGNOSIS_PROGRESS_LOCK:
+                _DIAGNOSIS_PROGRESS[progress_id] = 'complete'
         return jsonify({
             **result,
             'status': 'success',

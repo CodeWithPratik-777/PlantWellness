@@ -49,28 +49,39 @@
   }
 
   function pollDiagnosisProgress(progressId) {
-    if (progressPollTimer) window.clearInterval(progressPollTimer);
-    progressPollTimer = window.setInterval(async function () {
+    if (progressPollTimer) window.clearTimeout(progressPollTimer);
+    let stopped = false;
+    const stopPolling = function () {
+      stopped = true;
+      if (progressPollTimer) window.clearTimeout(progressPollTimer);
+      progressPollTimer = null;
+    };
+    const poll = async function () {
+      if (stopped) return;
       try {
         const response = await fetch('/api/diagnosis-progress/' + encodeURIComponent(progressId), {
           credentials: 'same-origin',
           cache: 'no-store'
         });
-        if (!response.ok) return;
-        const state = await response.json();
-        if (state.stage === 'generating') {
-          window.clearInterval(progressPollTimer);
-          progressPollTimer = null;
-          closePicker(true);
-          showPlantPreloader();
-        } else if (state.stage === 'rejected' || state.stage === 'failed') {
-          window.clearInterval(progressPollTimer);
-          progressPollTimer = null;
+        if (response.ok) {
+          const state = await response.json();
+          if (state.stage === 'generating') {
+            stopPolling();
+            closePicker(true);
+            showPlantPreloader();
+            return;
+          }
+          if (state.stage === 'rejected' || state.stage === 'failed' || state.stage === 'complete') {
+            stopPolling();
+            return;
+          }
         }
       } catch (_) {
-        // The main diagnosis request remains authoritative if progress polling fails.
+        // Progress is advisory; the diagnosis response remains authoritative.
       }
-    }, 250);
+      if (!stopped) progressPollTimer = window.setTimeout(poll, 300);
+    };
+    poll();
   }
 
   function setStatus(message, kind) {
@@ -204,7 +215,7 @@
       if (!response.ok || result.status !== 'success') {
         // Gatekeeper rejection leaves the picker open so the user can correct the crop/image.
         hidePlantPreloader();
-        if (progressPollTimer) { window.clearInterval(progressPollTimer); progressPollTimer = null; }
+        if (progressPollTimer) { window.clearTimeout(progressPollTimer); progressPollTimer = null; }
         setPickerProcessing(false);
         setStatus(result.message || 'Diagnosis failed. Please try another clear leaf photo.', 'error');
         diagnoseButton.innerHTML = '<span>Diagnose leaf</span><i class="fas fa-arrow-right" aria-hidden="true"></i>';
@@ -240,12 +251,12 @@
       results.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     } catch (error) {
       hidePlantPreloader();
-      if (progressPollTimer) { window.clearInterval(progressPollTimer); progressPollTimer = null; }
+      if (progressPollTimer) { window.clearTimeout(progressPollTimer); progressPollTimer = null; }
       setPickerProcessing(false);
       setStatus('Could not connect to the diagnosis service. Confirm the Flask service is running and try again.', 'error');
     } finally {
       hidePlantPreloader();
-      if (progressPollTimer) { window.clearInterval(progressPollTimer); progressPollTimer = null; }
+      if (progressPollTimer) { window.clearTimeout(progressPollTimer); progressPollTimer = null; }
       setPickerProcessing(false);
       diagnoseButton.innerHTML = '<span>Diagnose leaf</span><i class="fas fa-arrow-right" aria-hidden="true"></i>';
       diagnoseButton.disabled = !(fileInput.files.length && cropSelect.value);
