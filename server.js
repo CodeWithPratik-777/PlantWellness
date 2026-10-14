@@ -20,6 +20,32 @@ const AI_BACKEND_URL = String(process.env.AI_BACKEND_URL || process.env.FLASK_UR
 const FRONTEND_URL = String(process.env.frontend_url || process.env.FRONTEND_URL || '').replace(/\/$/, '');
 const DATABASE_URI = process.env.DATABASE_URI;
 
+// Render free instances can return a temporary 502 while the AI service wakes.
+// Wait for its health endpoint before sending a diagnosis request.
+async function waitForAIBackendReady(maxWaitMs = 90000) {
+  if (!AI_BACKEND_URL) throw new Error('AI_BACKEND_URL is not configured');
+  const deadline = Date.now() + maxWaitMs;
+  while (Date.now() < deadline) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(`${AI_BACKEND_URL}/health`, {
+        method: 'GET',
+        headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' },
+        signal: controller.signal
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (response.ok && payload.status === 'ok') return true;
+    } catch (_) {
+      // A timeout, cold-start page, or temporary connection error means keep waiting.
+    } finally {
+      clearTimeout(timeout);
+    }
+    await new Promise(resolve => setTimeout(resolve, 2500));
+  }
+  return false;
+}
+
 // ---------- Core middleware ----------
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '10mb' }));
@@ -394,14 +420,18 @@ const diagnosisUpload = multer({
 app.get('/api/diagnosis-progress/:progressId', async (req, res) => {
   const progressId = String(req.params.progressId || '').slice(0, 80);
   try {
+    // A sleeping Render AI instance may return an HTML 502 page while waking.
+    // Keep the UI in its neutral checking state instead of flooding the console with 502s.
     const response = await fetch(`${AI_BACKEND_URL}/api/diagnosis-progress/${encodeURIComponent(progressId)}`, {
       method: 'GET',
-      headers: { 'Cache-Control': 'no-cache' }
+      headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' },
+      signal: AbortSignal.timeout(8000)
     });
+    if (!response.ok) return res.status(200).json({ stage: 'checking' });
     const payload = await response.json().catch(() => ({ stage: 'checking' }));
-    return res.status(response.status).json(payload);
+    return res.status(200).json(payload && typeof payload.stage === 'string' ? payload : { stage: 'checking' });
   } catch (error) {
-    return res.status(503).json({ stage: 'checking' });
+    return res.status(200).json({ stage: 'checking' });
   }
 });
 
@@ -417,6 +447,13 @@ app.post('/api/predict-disease', (req, res) => {
     }
     const imageUrl = `/uploads/diagnosis/${req.file.filename}`;
     try {
+      // Wake/check the AI service before uploading the image. This avoids forwarding
+      // Render's temporary cold-start 502 page as a diagnosis failure.
+      const aiReady = await waitForAIBackendReady(90000);
+      if (!aiReady) {
+        fs.promises.unlink(req.file.path).catch(() => {});
+        return res.status(503).json({ status: 'error', message: 'The AI service is still starting. Please wait a moment and try the diagnosis again.' });
+      }
       const buffer = await fs.promises.readFile(req.file.path);
       const form = new FormData();
       form.append('file', new Blob([buffer], { type: req.file.mimetype }), req.file.originalname);

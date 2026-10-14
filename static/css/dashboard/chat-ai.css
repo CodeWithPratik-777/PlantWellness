@@ -257,3 +257,21 @@
     #newChatBotWindow { padding: 8px; }
     #chatbot-gif { max-height: 12vh; }
 }
+
+
+/* Keep the mobile Agro-AI composer inside the content column, beneath the sidebar layer. */
+#content { position: relative; z-index: 0; min-width: 0; overflow-x: clip; }
+.chat-container { position: relative; z-index: 0; min-width: 0; width: 100%; }
+.chat-box { position: relative; z-index: 0; min-width: 0; }
+.input-box { position: relative; z-index: 1; min-width: 0; max-width: 100%; box-sizing: border-box; }
+#agroAiForm, #agroAiForm .d-flex, #userInput { min-width: 0; max-width: 100%; box-sizing: border-box; }
+#agroAiForm small { overflow-wrap: anywhere; }
+@media (max-width: 767.98px) {
+  #sidebar { z-index: 1045; }
+  #sidebarToggle { z-index: 1050; }
+  #content { width: 100%; max-width: 100%; }
+  .chat-container { width: 100%; max-width: 100%; }
+  .input-box { padding-inline: 8px; }
+  #agroAiForm .d-flex { gap: 6px !important; }
+  #agroAiForm small { line-height: 1.35; }
+}
