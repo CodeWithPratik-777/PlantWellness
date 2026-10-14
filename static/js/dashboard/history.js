@@ -1,11 +1,31 @@
 
 $(document).ready(function () {
-    // Keep Bootstrap modals outside page/sidebar stacking contexts.
-    // This prevents a page-level stacking context from placing the backdrop
-    // above the modal and making the modal appear dimmed or unclickable.
-    $('.modal').each(function () {
+    // Bootstrap 4 modals can leave a stale backdrop/body state after switching
+    // between dashboard modals. Keep the active modal above its backdrop and
+    // clean up only when a modal has fully closed.
+    $(document).on('show.bs.modal', '.modal', function () {
         if (this.parentElement !== document.body) {
             document.body.appendChild(this);
+        }
+
+        const modal = this;
+        window.setTimeout(function () {
+            const backdrops = document.querySelectorAll('.modal-backdrop');
+            backdrops.forEach(function (backdrop, index) {
+                backdrop.style.zIndex = '1040';
+                if (index < backdrops.length - 1) {
+                    backdrop.remove();
+                }
+            });
+            modal.style.zIndex = '1050';
+        }, 0);
+    });
+
+    $(document).on('hidden.bs.modal', '.modal', function () {
+        // Do not clear the backdrop if another modal is still open.
+        if ($('.modal.show').length === 0) {
+            $('.modal-backdrop').remove();
+            $('body').removeClass('modal-open').css('padding-right', '').css('overflow', '');
         }
     });
 
