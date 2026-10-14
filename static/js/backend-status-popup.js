@@ -1,56 +1,64 @@
 (() => {
   'use strict';
 
-  // PlantWellness is served by this same Render service. Do not check the
-  // separate AI service here: it is not needed to decide whether this site is online.
-  const HEALTH_URL = `${window.location.origin}/health`;
-  const SITE_URL = `${window.location.origin}/`;
-  const SESSION_KEY = 'plantwellness.mainServerReady';
-  const CHECK_INTERVAL_MS = 3000;
-  const MAX_CHECKS = 40;
-  const REQUEST_TIMEOUT_MS = 8000;
+  // This popup checks ONLY the separate AI service. The main website is already loaded.
+  const AI_BASE_URL = 'https://plantwellness-ai.onrender.com';
+  const AI_HEALTH_URL = `${AI_BASE_URL}/health`;
+  const READY_KEY = 'plantwellness.aiReadyThisTab';
+  const DISMISSED_KEY = 'plantwellness.aiPopupDismissedThisTab';
+  const REQUEST_TIMEOUT_MS = 12000;
+  const POLL_INTERVAL_MS = 3000;
+  const MAX_POLLS = 70; // about 3.5 minutes, allowing for a Render cold start
 
   let overlay = null;
-  let timer = null;
-  let checks = 0;
+  let pollTimer = null;
+  let polls = 0;
   let checking = false;
   let dismissed = false;
   let wakeTab = null;
 
   try {
-    if (sessionStorage.getItem(SESSION_KEY) === '1') return;
-  } catch (_) { /* Continue if storage is blocked. */ }
+    if (sessionStorage.getItem(READY_KEY) === '1' || sessionStorage.getItem(DISMISSED_KEY) === '1') return;
+  } catch (_) { /* Continue if storage is unavailable. */ }
 
   function addStyles() {
-    if (document.getElementById('pw-main-server-popup-style')) return;
+    if (document.getElementById('pw-ai-startup-style')) return;
     const style = document.createElement('style');
-    style.id = 'pw-main-server-popup-style';
+    style.id = 'pw-ai-startup-style';
     style.textContent = `
-      #pw-main-server-overlay{position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex;align-items:center;justify-content:center;overflow-y:auto;overscroll-behavior:contain;padding:16px;background:rgba(10,18,12,.82);font-family:Arial,Helvetica,sans-serif;isolation:isolate;}
-      #pw-main-server-dialog{position:relative;display:block;width:min(100%,440px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;margin:auto;padding:clamp(22px,5vw,32px);border:0!important;outline:0!important;border-radius:18px;background:#fff;color:#243222;box-shadow:0 18px 50px rgba(0,0,0,.22);transform:none!important;}
-      #pw-main-server-dialog *{box-sizing:border-box;}
-      #pw-main-server-dialog h2{margin:0 38px 10px 0;color:#2f5e25;font-size:clamp(20px,4vw,25px);line-height:1.25;}
-      #pw-main-server-dialog p{margin:0 0 18px;color:#586356;font-size:15px;line-height:1.55;overflow-wrap:anywhere;}
-      #pw-main-server-close{position:absolute;top:12px;right:12px;width:38px;height:38px;border:0;border-radius:50%;background:#f0f3ee;color:#344332;font-size:25px;line-height:1;cursor:pointer;box-shadow:none;outline:none;}
-      #pw-main-server-close:focus,#pw-main-server-close:focus-visible,#pw-main-server-start:focus,#pw-main-server-start:focus-visible{outline:2px solid #709a60;outline-offset:2px;box-shadow:none;}
-      #pw-main-server-start{display:block;width:100%;min-height:48px;margin:0 0 10px;padding:13px 16px;border:0;border-radius:11px;background:#32651f;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:none;}
-      #pw-main-server-start:disabled{cursor:wait;opacity:.75;}
-      #pw-main-server-continue{display:block;width:100%;min-height:44px;padding:11px 16px;border:1px solid #dce4d8;border-radius:11px;background:#f4f6f2;color:#334331;font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:none;}
-      #pw-main-server-status{min-height:20px;margin:0 0 14px!important;color:#5b6558;font-size:13px!important;}
-      @media(max-width:480px){#pw-main-server-overlay{align-items:center;padding:12px;}#pw-main-server-dialog{width:100%;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:22px 18px;border-radius:16px;}#pw-main-server-dialog p{font-size:14px;}}
-      @media(prefers-reduced-motion:reduce){#pw-main-server-overlay *,#pw-main-server-dialog *{animation:none!important;transition:none!important;}}
+      #pw-ai-startup-overlay{position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow-y:auto!important;overscroll-behavior:contain;padding:16px!important;background:rgba(10,18,12,.84)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;isolation:isolate!important}
+      #pw-ai-startup-dialog{position:relative!important;display:block!important;width:min(100%,460px)!important;max-height:calc(100vh - 32px)!important;max-height:calc(100dvh - 32px)!important;overflow:auto!important;box-sizing:border-box!important;margin:auto!important;padding:clamp(22px,5vw,32px)!important;border:0!important;outline:0!important;border-radius:18px!important;background:#fff!important;color:#243222!important;box-shadow:0 18px 50px rgba(0,0,0,.24)!important;transform:none!important;filter:none!important}
+      #pw-ai-startup-dialog *{box-sizing:border-box!important}
+      #pw-ai-startup-dialog h2{margin:0 42px 10px 0!important;color:#2f5e25!important;font-size:clamp(20px,4vw,25px)!important;line-height:1.25!important}
+      #pw-ai-startup-dialog p{margin:0 0 16px!important;color:#586356!important;font-size:15px!important;line-height:1.55!important;overflow-wrap:anywhere!important}
+      #pw-ai-startup-close{position:absolute!important;top:12px!important;right:12px!important;width:38px!important;height:38px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#f0f3ee!important;color:#344332!important;font-size:25px!important;line-height:1!important;cursor:pointer!important;box-shadow:none!important;outline:none!important}
+      #pw-ai-startup-status{min-height:20px!important;margin-bottom:14px!important;color:#5b6558!important;font-size:13px!important}
+      #pw-ai-startup-start,#pw-ai-startup-continue{display:block!important;width:100%!important;min-height:46px!important;padding:12px 16px!important;border-radius:11px!important;font:inherit!important;font-size:15px!important;font-weight:700!important;cursor:pointer!important;box-shadow:none!important}
+      #pw-ai-startup-start{margin:0 0 10px!important;border:0!important;background:#32651f!important;color:#fff!important}
+      #pw-ai-startup-start:disabled{cursor:wait!important;opacity:.75!important}
+      #pw-ai-startup-continue{border:1px solid #dce4d8!important;background:#f4f6f2!important;color:#334331!important}
+      #pw-ai-startup-close:focus-visible,#pw-ai-startup-start:focus-visible,#pw-ai-startup-continue:focus-visible{outline:2px solid #709a60!important;outline-offset:2px!important}
+      @media(max-width:480px){#pw-ai-startup-overlay{padding:12px!important}#pw-ai-startup-dialog{width:100%!important;max-height:calc(100vh - 24px)!important;max-height:calc(100dvh - 24px)!important;padding:22px 18px!important;border-radius:16px!important}#pw-ai-startup-dialog p{font-size:14px!important}}
+      @media(prefers-reduced-motion:reduce){#pw-ai-startup-overlay *,#pw-ai-startup-dialog *{animation:none!important;transition:none!important}}
     `;
     document.head.appendChild(style);
   }
 
-  function stopPolling() {
-    if (timer !== null) window.clearInterval(timer);
-    timer = null;
+  function setStatus(message) {
+    if (overlay) overlay.querySelector('#pw-ai-startup-status').textContent = message;
   }
 
-  function closePopup() {
+  function stopPolling() {
+    if (pollTimer !== null) window.clearInterval(pollTimer);
+    pollTimer = null;
+  }
+
+  function closePopup({ rememberDismissal = false } = {}) {
     dismissed = true;
     stopPolling();
+    if (rememberDismissal) {
+      try { sessionStorage.setItem(DISMISSED_KEY, '1'); } catch (_) { /* Ignore storage errors. */ }
+    }
     if (overlay) overlay.remove();
     overlay = null;
     document.documentElement.style.removeProperty('overflow');
@@ -58,101 +66,102 @@
   }
 
   function showPopup() {
-    if (overlay || dismissed) return;
+    if (overlay || dismissed || !document.body) return;
     addStyles();
     overlay = document.createElement('div');
-    overlay.id = 'pw-main-server-overlay';
+    overlay.id = 'pw-ai-startup-overlay';
     overlay.innerHTML = `
-      <section id="pw-main-server-dialog" role="dialog" aria-modal="true" aria-labelledby="pw-main-server-title" aria-describedby="pw-main-server-description">
-        <button id="pw-main-server-close" type="button" aria-label="Close">×</button>
+      <section id="pw-ai-startup-dialog" role="dialog" aria-modal="true" aria-labelledby="pw-ai-startup-title" aria-describedby="pw-ai-startup-description">
+        <button id="pw-ai-startup-close" type="button" aria-label="Close">×</button>
         <div aria-hidden="true" style="font-size:30px;margin-bottom:10px">🌱</div>
-        <h2 id="pw-main-server-title">PlantWellness may still be starting</h2>
-        <p id="pw-main-server-description">The website server may need a moment to wake up. Select the button below and we'll check again automatically.</p>
-        <p id="pw-main-server-status" role="status" aria-live="polite">Waiting to confirm the server status…</p>
-        <button id="pw-main-server-start" type="button">Start website server</button>
-        <button id="pw-main-server-continue" type="button">Continue for now</button>
+        <h2 id="pw-ai-startup-title">AI assistant is starting</h2>
+        <p id="pw-ai-startup-description">The PlantWellness AI service may be asleep after inactivity. Start it below; we'll keep checking until it is ready.</p>
+        <p id="pw-ai-startup-status" role="status" aria-live="polite">Checking AI service…</p>
+        <button id="pw-ai-startup-start" type="button">Start AI assistant</button>
+        <button id="pw-ai-startup-continue" type="button">Continue for now</button>
       </section>`;
     document.body.appendChild(overlay);
-    // Opaque overlay and no backdrop-filter prevent background stacking/focus artifacts.
+    // Opaque overlay, no backdrop blur, and scoped !important rules prevent page CSS bleeding into the modal.
     document.documentElement.style.setProperty('overflow', 'hidden');
     document.body.style.setProperty('overflow', 'hidden');
-    overlay.querySelector('#pw-main-server-close').addEventListener('click', closePopup);
-    overlay.querySelector('#pw-main-server-continue').addEventListener('click', closePopup);
-    overlay.querySelector('#pw-main-server-start').addEventListener('click', startServer);
-    overlay.addEventListener('click', event => { if (event.target === overlay) closePopup(); });
+    overlay.querySelector('#pw-ai-startup-close').addEventListener('click', () => closePopup({ rememberDismissal: true }));
+    overlay.querySelector('#pw-ai-startup-continue').addEventListener('click', () => closePopup({ rememberDismissal: true }));
+    overlay.querySelector('#pw-ai-startup-start').addEventListener('click', startAI);
   }
 
-  async function isServerReady() {
+  async function aiIsReady() {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
-      const response = await fetch(`${HEALTH_URL}?_=${Date.now()}`, {
-        method: 'GET', cache: 'no-store', credentials: 'same-origin', signal: controller.signal,
-        headers: { Accept: 'application/json' }
+      const response = await fetch(`${AI_HEALTH_URL}?_=${Date.now()}`, {
+        method: 'GET',
+        mode: 'cors',
+        credentials: 'omit',
+        cache: 'no-store',
+        signal: controller.signal
       });
-      // This endpoint is on the same origin; a successful HTTP response is the
-      // signal we need. Do not depend on a particular JSON field or response body.
-      return response.ok;
+      if (!response.ok) return false;
+      const data = await response.json();
+      return data && data.status === 'ok' && data.service === 'plantwellness-ai';
     } catch (_) {
+      // Network/CORS/timeout failures are treated as not yet confirmed, not proof of an outage.
       return false;
     } finally {
       window.clearTimeout(timeout);
     }
   }
 
-  async function checkStatus() {
+  async function checkAI() {
     if (checking || dismissed) return;
     checking = true;
-    const ready = await isServerReady();
+    const ready = await aiIsReady();
     checking = false;
     if (dismissed) return;
-
     if (ready) {
-      try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (_) { /* Ignore storage restrictions. */ }
       stopPolling();
-      if (overlay) closePopup();
-      if (wakeTab && !wakeTab.closed) { try { wakeTab.close(); } catch (_) {} }
+      try { sessionStorage.setItem(READY_KEY, '1'); } catch (_) { /* Ignore storage errors. */ }
+      if (wakeTab && !wakeTab.closed) wakeTab.close();
+      closePopup();
       return;
     }
-
-    checks += 1;
-    // The page itself may have loaded while the health route was briefly unavailable.
-    // Avoid an immediate false warning on the first transient failure.
-    if (checks >= 2) showPopup();
-    if (checks >= MAX_CHECKS) {
-      stopPolling();
-      if (overlay) overlay.querySelector('#pw-main-server-status').textContent = 'The server has not responded yet. You can try again or continue for now.';
-    }
+    showPopup();
+    if (overlay && polls > 0) setStatus('The AI service is still starting. Checking again automatically…');
   }
 
-  function startServer() {
-    if (dismissed) return;
-    const button = overlay && overlay.querySelector('#pw-main-server-start');
-    const status = overlay && overlay.querySelector('#pw-main-server-status');
-    if (button) { button.disabled = true; button.textContent = 'Starting website server…'; }
-    if (status) status.textContent = 'Opening the website server and checking its status…';
-
-    // Opening the main service URL is the user-triggered wake-up request.
-    // Poll the same-origin health endpoint in this tab; no AI service is checked.
-    if (!wakeTab || wakeTab.closed) wakeTab = window.open(SITE_URL, '_blank', 'noopener');
-    checks = 0;
+  function startPolling() {
     stopPolling();
-    timer = window.setInterval(() => {
-      if (checks >= MAX_CHECKS) {
+    pollTimer = window.setInterval(async () => {
+      if (dismissed) return;
+      polls += 1;
+      if (polls >= MAX_POLLS) {
         stopPolling();
-        if (button) { button.disabled = false; button.textContent = 'Try again'; }
-        if (status) status.textContent = 'The server is taking longer than expected. Try again in a moment.';
+        if (overlay) {
+          setStatus('The AI service is taking longer than expected. You can keep this page open and try again.');
+          const button = overlay.querySelector('#pw-ai-startup-start');
+          button.disabled = false;
+          button.textContent = 'Try again';
+        }
         return;
       }
-      checkStatus();
-    }, CHECK_INTERVAL_MS);
-    checkStatus();
+      await checkAI();
+    }, POLL_INTERVAL_MS);
   }
 
-  // Check only the main website server. Do not interrupt users if it's healthy.
-  checkStatus();
-  timer = window.setInterval(() => {
-    if (!overlay && checks === 0) checkStatus();
-    else if (overlay && !dismissed && checks < MAX_CHECKS) checkStatus();
-  }, CHECK_INTERVAL_MS);
+  function startAI() {
+    if (dismissed) return;
+    polls = 0;
+    const button = overlay && overlay.querySelector('#pw-ai-startup-start');
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Starting…';
+    }
+    setStatus('Requesting the AI service. Render may take a few minutes to wake it up…');
+    // A real user click opens the health URL to trigger Render's cold start even if CORS blocks fetch.
+    if (!wakeTab || wakeTab.closed) wakeTab = window.open(AI_HEALTH_URL, 'plantwellness_ai_wakeup');
+    checkAI();
+    startPolling();
+  }
+
+  // A first health request wakes a sleeping Render service. If it times out, show the popup and offer a user-initiated wake action.
+  checkAI();
 })();
