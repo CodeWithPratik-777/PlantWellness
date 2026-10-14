@@ -12,6 +12,5 @@ trained_models/
 uploads/
 !uploads/.gitkeep
 *.safetensors
-*.tflite
 
 
