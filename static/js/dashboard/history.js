@@ -1,8 +1,9 @@
 
 $(document).ready(function () {
-    // Move dynamically injected Bootstrap modals to <body> before opening.
-    // This avoids parent stacking contexts/overflow clipping the dialog.
-    $(document).on('show.bs.modal', '.modal', function () {
+    // Keep Bootstrap modals outside page/sidebar stacking contexts.
+    // This prevents a page-level stacking context from placing the backdrop
+    // above the modal and making the modal appear dimmed or unclickable.
+    $('.modal').each(function () {
         if (this.parentElement !== document.body) {
             document.body.appendChild(this);
         }
