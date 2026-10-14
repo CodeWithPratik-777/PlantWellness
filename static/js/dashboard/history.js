@@ -1,5 +1,13 @@
 
 $(document).ready(function () {
+    // Move dynamically injected Bootstrap modals to <body> before opening.
+    // This avoids parent stacking contexts/overflow clipping the dialog.
+    $(document).on('show.bs.modal', '.modal', function () {
+        if (this.parentElement !== document.body) {
+            document.body.appendChild(this);
+        }
+    });
+
     function checkAuth() {
         return new Promise((resolve, reject) => {
             $.ajax({
