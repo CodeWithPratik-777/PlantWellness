@@ -6,6 +6,7 @@ calibrated against representative supported/unsupported images before production
 from __future__ import annotations
 
 import os
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -37,6 +38,8 @@ BOTANICAL_FAMILIES = {
 _GATEKEEPER: Any = None
 _INTERPRETERS: dict[str, Any] = {}
 _LABELS: dict[str, list[str]] = {}
+# TFLite interpreters are not safe to invoke concurrently; serialize inference to cap peak RAM.
+_INFERENCE_LOCK = threading.Lock()
 
 
 def _load_labels(path: Path) -> list[str]:
@@ -196,7 +199,7 @@ def _gatekeeper(image_array: np.ndarray) -> tuple[bool, str, float, list[str]]:
     return accepted, top_name, confidence, tags
 
 
-def diagnose_plant(image_path: str | Path, selected_crop: str, top_k: int = 3) -> dict[str, Any]:
+def _diagnose_plant_locked(image_path: str | Path, selected_crop: str, top_k: int = 3) -> dict[str, Any]:
     path = Path(image_path)
     if not path.exists():
         return {"status": "error", "message": "Uploaded image could not be found."}
@@ -205,9 +208,14 @@ def diagnose_plant(image_path: str | Path, selected_crop: str, top_k: int = 3) -
     if target is None:
         return {"status": "invalid_crop_selection", "message": f"Select a supported crop: {', '.join(crops)}."}
 
+    # Keep the original upload unchanged on disk, but bound the in-memory working
+    # image before preparing model tensors. This avoids large RGB copies for 4K+
+    # uploads while preserving the same 224x224 model input dimensions.
     with Image.open(path) as opened:
-        raw = opened.convert("RGB")
-        image_array = np.asarray(raw.resize((224, 224)), dtype=np.uint8)
+        opened.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
+        with opened.convert("RGB") as raw:
+            with raw.resize((224, 224), Image.Resampling.BILINEAR) as resized:
+                image_array = np.asarray(resized, dtype=np.uint8).copy()
 
     # Stage 1: Generic ImageNet MobileNetV2 gatekeeper.
     accepted, detected_object, gate_confidence, tags = _gatekeeper(image_array)
@@ -287,3 +295,10 @@ def diagnose_plant(image_path: str | Path, selected_crop: str, top_k: int = 3) -
     return {"status": "success", "crop": target, "energy_score": round(energy, 3),
             "primary_diagnosis": predictions[0]["class"], "confidence": predictions[0]["confidence"],
             "top_predictions": predictions, "gatekeeper_tags": tags[:5]}
+
+
+
+def diagnose_plant(image_path: str | Path, selected_crop: str, top_k: int = 3) -> dict[str, Any]:
+    """Run one inference at a time to prevent overlapping model tensors exceeding RAM."""
+    with _INFERENCE_LOCK:
+        return _diagnose_plant_locked(image_path, selected_crop, top_k)
