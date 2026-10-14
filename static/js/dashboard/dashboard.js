@@ -4,8 +4,9 @@ document.addEventListener('DOMContentLoaded', function() {
     loadContent('history');
 
     function loadContent(page) {
-        fetch(`${config.frontend_url}/${page}`)
+        fetch(`${config.frontend_url}/${page}`, { cache: 'no-store', credentials: 'same-origin' })
             .then(response => {
+                if (!response.ok) throw new Error(`Could not load ${page} (HTTP ${response.status})`);
                 if (response.status === 401) {
                     $("body").css("overflow", "hidden");
                     $("#popup-container").attr("style", "display: flex !important;");
@@ -40,8 +41,12 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function loadScript(url) {
+        // Prevent duplicate handlers when a user switches between dashboard tabs.
+        document.querySelectorAll(`script[data-dashboard-script="${url}"]`).forEach(el => el.remove());
         const script = document.createElement('script');
-        script.src = url;
+        script.src = `${url}?v=20261014-fix1`;
+        script.dataset.dashboardScript = url;
+        script.onerror = () => console.error(`Failed to load dashboard script: ${url}`);
         document.body.appendChild(script);
     }
 

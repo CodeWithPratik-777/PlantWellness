@@ -33,6 +33,10 @@ $(document).ready(function () {
             if (!response.ok) throw new Error(`News request failed (${response.status})`);
             const data = await response.json();
             const articles = (data.articles || []).filter(article => article && article.title && article.title !== '[Removed]' && article.description !== '[Removed]');
+            if (!articles.length && data.message) {
+                $('#news-container').html(`<div class="alert alert-warning" role="status">${escapeHTML(data.message)}</div>`);
+                return;
+            }
             for (const article of articles) {
                 const imageUrl = article.image || '/static/images/Image-Not-Avaliable.jpg';
                 const card = document.createElement('article');
@@ -48,8 +52,7 @@ $(document).ready(function () {
             }
         } catch (error) {
             console.warn('[Dashboard news]', error);
-            // The existing spinner is the only loading/error indicator; keep the panel quiet.
-            $('#news-container').empty();
+            $('#news-container').html('<div class="alert alert-warning" role="status">News is temporarily unavailable. Please try again later.</div>');
         } finally {
             requestInFlight = false;
             $('#content').css('height', 'auto');

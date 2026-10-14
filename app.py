@@ -52,6 +52,12 @@ _DIAGNOSIS_PROGRESS_LOCK = threading.Lock()
 
 CORS(app, supports_credentials=True)
 
+
+@app.route('/health', methods=['GET'])
+def health():
+    return jsonify({'status': 'ok', 'service': 'plantwellness-ai'}), 200
+
+
 WORKING_DIR = os.path.dirname(os.path.abspath(__file__))
 UPLOAD_DIR = os.path.join(WORKING_DIR, 'uploads')
 CLASS_INDICES_PATH = os.path.join(WORKING_DIR, 'class_indices.json')
@@ -904,9 +910,10 @@ def predict_image(image_path):
 
 
 @app.route('/send-message', methods=['POST'])
+@app.route('/api/agro-ai-chat', methods=['POST'])
 def send_message():
     data = request.get_json(silent=True) or {}
-    message = str(data.get('message', '')).strip()
+    message = str(data.get('prompt') or data.get('message') or '').strip()
     if not message:
         return jsonify({'ok': False, 'response': 'Please enter a message.'}), 400
     if len(message) > 500:

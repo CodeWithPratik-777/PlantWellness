@@ -1,0 +1,17 @@
+<section class="chat-container" aria-labelledby="chatbot-title">
+  <div id="chatBox" class="chat-box" aria-live="polite" aria-relevant="additions text">
+    <div id="newChatBotWindow">
+      <img id="chatbot-gif" src="/static/images/chatbot-gif.gif" alt="Agro-AI assistant" onerror="this.style.display='none'">
+      <h2 id="chatbot-title">Agro-AI</h2>
+      <p id="chatbot-desc">Ask questions about plant diseases, agriculture, soil health, and weather impacts on crops. 🌱</p>
+    </div>
+  </div>
+  <form class="input-box" id="agroAiForm" autocomplete="off">
+    <label class="sr-only" for="userInput">Message Agro-AI</label>
+    <div class="d-flex align-items-center" style="gap:10px;">
+      <input id="userInput" class="form-control" type="text" maxlength="200" placeholder="Ask Agro-AI about plant health…" aria-label="Message Agro-AI">
+      <button id="sendMessage" class="btn" type="submit">Send</button>
+    </div>
+    <small class="text-muted d-block mt-2">AI guidance can be imperfect. Verify important crop-care decisions with a qualified agricultural professional.</small>
+  </form>
+</section>

@@ -149,8 +149,9 @@ $(document).ready(function () {
     }
 
 
-    $("#userInput").on("keypress", function (event) {
-        if (event.which === 13) {
+    $('#agroAiForm').off('submit.agroai').on('submit.agroai', function (event) {
+        event.preventDefault();
+        if (!$('#sendMessage').prop('disabled')) {
             checkAuth().then(result => {
                 if (result.Auth) {
                     sendResponseToBot();
@@ -162,16 +163,6 @@ $(document).ready(function () {
         }
     });
 
-    $('#sendMessage').on('click', function () {
-        checkAuth().then(result => {
-            if (result.Auth) {
-                sendResponseToBot();
-            } else {
-                $("body").css("overflow", "hidden");
-                $("#popup-container").css("display", "flex");
-            }
-        });
-    });
 
 
 

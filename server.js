@@ -96,6 +96,11 @@ function renderTemplateFile(filePath, locals, callback) {
 }
 app.engine('html', renderTemplateFile);
 
+app.get('/health', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  return res.status(200).json({ status: 'ok', service: 'plantwellness-node' });
+});
+
 app.get('/runtime-config.js', (req, res) => {
   const publicOrigin = `${req.protocol}://${req.get('host')}`;
   const frontend = publicOrigin;
@@ -357,11 +362,14 @@ app.get('/api/news', async (req, res) => {
     url.searchParams.set('page', '1');
     const upstream = await fetch(url, { headers: { Accept: 'application/json' } });
     const data = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) return res.status(502).json({ articles: [], message: 'News provider request failed.' });
-    return res.json({ articles: Array.isArray(data.articles) ? data.articles.slice(0, 10) : [] });
+    if (!upstream.ok) {
+      console.error(`[News API] GNews returned HTTP ${upstream.status}:`, data && (data.errors || data.message || data.error) || 'No provider details');
+      return res.status(200).json({ articles: [], message: upstream.status === 401 || upstream.status === 403 ? 'The news API key is invalid or not authorized. Please check GNEWS_API_KEY in Render.' : upstream.status === 429 ? 'The news provider rate limit has been reached. Please try again later.' : 'The news provider is temporarily unavailable. Please try again later.' });
+    }
+    return res.json({ articles: Array.isArray(data.articles) ? data.articles.slice(0, 10) : [], message: '' });
   } catch (error) {
     console.error('[News API]', error.message);
-    return res.status(502).json({ articles: [], message: 'News provider is temporarily unavailable.' });
+    return res.status(200).json({ articles: [], message: 'The news provider is temporarily unavailable. Please try again later.' });
   }
 });
 
