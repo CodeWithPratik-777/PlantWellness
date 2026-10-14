@@ -14,6 +14,7 @@
   let pollTimer = null;
   let polls = 0;
   let checking = false;
+  let checkAgain = false;
   let dismissed = false;
   let wakeTab = null;
 
@@ -112,10 +113,22 @@
   }
 
   async function checkAI() {
-    if (checking || dismissed) return;
+    if (dismissed) return;
+    // Queue a follow-up check if one is already running. This matters when the
+    // user returns from Render's wake-up tab while a request is timing out.
+    if (checking) {
+      checkAgain = true;
+      return;
+    }
+
     checking = true;
-    const ready = await aiIsReady();
-    checking = false;
+    let ready = false;
+    try {
+      ready = await aiIsReady();
+    } finally {
+      checking = false;
+    }
+
     if (dismissed) return;
     if (ready) {
       stopPolling();
@@ -124,8 +137,24 @@
       closePopup();
       return;
     }
+
+    // A background tab may have throttled its polling timer. If focus/visibility
+    // requested another check, run it immediately rather than leaving the UI stuck.
+    if (checkAgain) {
+      checkAgain = false;
+      checkAI();
+      return;
+    }
+
     showPopup();
-    if (overlay && polls > 0) setStatus('The AI service is still starting. Checking again automatically…');
+    if (overlay && polls > 0) {
+      setStatus('The AI service is still starting. Checking again automatically…');
+      const button = overlay.querySelector('#pw-ai-startup-start');
+      if (button && button.disabled) {
+        button.disabled = false;
+        button.textContent = 'Check again';
+      }
+    }
   }
 
   function startPolling() {
@@ -161,6 +190,14 @@
     checkAI();
     startPolling();
   }
+
+  // Background tabs throttle timers. Recheck immediately when the user returns
+  // from the AI health tab so a ready service closes the popup without waiting.
+  function recheckWhenActive() {
+    if (document.visibilityState === 'visible' && !dismissed) checkAI();
+  }
+  window.addEventListener('focus', recheckWhenActive);
+  document.addEventListener('visibilitychange', recheckWhenActive);
 
   // A first health request wakes a sleeping Render service. If it times out, show the popup and offer a user-initiated wake action.
   checkAI();
