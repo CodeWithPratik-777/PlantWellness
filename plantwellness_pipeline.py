@@ -240,7 +240,20 @@ def _diagnose_plant_locked(image_path: str | Path, selected_crop: str, top_k: in
     crop_interpreter.invoke()
     crop_logits = _dequantize(crop_interpreter.get_tensor(crop_output["index"]), crop_output).reshape(-1)
     energy = _energy(crop_logits)
-    if energy < ENERGY_THRESHOLD:
+    # Use the verifier's predicted crop as a second signal before rejecting an
+    # otherwise plant-like image. Some supported leaf images can have a low
+    # aggregate energy score even when the verifier's top crop is relevant.
+    verifier_probs = _softmax(crop_logits)
+    verifier_top_crop = crops[int(np.argmax(verifier_probs))] if len(verifier_probs) == len(crops) else ""
+    target_family = _botanical_family(target)
+    verifier_family_match = (
+        bool(verifier_top_crop)
+        and (
+            _canonical(verifier_top_crop) == _canonical(target)
+            or _botanical_family(verifier_top_crop) == target_family
+        )
+    )
+    if energy < ENERGY_THRESHOLD and not verifier_family_match:
         return {"status": "unsupported_crop", "stage": "crop_verifier", "energy_score": round(energy, 3),
                 "message": f"The image did not pass the supported-crop verifier. Supported crops: {', '.join(crops)}."}
 
