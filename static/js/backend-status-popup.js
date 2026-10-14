@@ -1,33 +1,35 @@
 (() => {
   'use strict';
 
-  // This popup checks ONLY the separate AI service. The main website is already loaded.
+  // Check only the separate AI service. The main PlantWellness website is already running.
   const AI_BASE_URL = 'https://plantwellness-ai.onrender.com';
   const AI_HEALTH_URL = `${AI_BASE_URL}/health`;
   const READY_KEY = 'plantwellness.aiReadyThisTab';
   const DISMISSED_KEY = 'plantwellness.aiPopupDismissedThisTab';
-  const REQUEST_TIMEOUT_MS = 12000;
+  const REQUEST_TIMEOUT_MS = 15000;
   const POLL_INTERVAL_MS = 3000;
-  const MAX_POLLS = 70; // about 3.5 minutes, allowing for a Render cold start
+  const MAX_POLLS = 75; // up to ~3.75 minutes for a Render cold start
 
   let overlay = null;
   let pollTimer = null;
   let polls = 0;
   let checking = false;
-  let checkAgain = false;
+  let checkQueued = false;
   let dismissed = false;
   let wakeTab = null;
+  let wakeRequested = false;
 
   try {
-    if (sessionStorage.getItem(READY_KEY) === '1' || sessionStorage.getItem(DISMISSED_KEY) === '1') return;
-  } catch (_) { /* Continue if storage is unavailable. */ }
+    if (sessionStorage.getItem(READY_KEY) === '1' ||
+        sessionStorage.getItem(DISMISSED_KEY) === '1') return;
+  } catch (_) { /* Continue without session storage. */ }
 
   function addStyles() {
     if (document.getElementById('pw-ai-startup-style')) return;
     const style = document.createElement('style');
     style.id = 'pw-ai-startup-style';
     style.textContent = `
-      #pw-ai-startup-overlay{position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow-y:auto!important;overscroll-behavior:contain;padding:16px!important;background:rgba(10,18,12,.84)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;isolation:isolate!important}
+      #pw-ai-startup-overlay{position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow-y:auto!important;overscroll-behavior:contain;padding:16px!important;background:rgba(10,18,12,.88)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;isolation:isolate!important}
       #pw-ai-startup-dialog{position:relative!important;display:block!important;width:min(100%,460px)!important;max-height:calc(100vh - 32px)!important;max-height:calc(100dvh - 32px)!important;overflow:auto!important;box-sizing:border-box!important;margin:auto!important;padding:clamp(22px,5vw,32px)!important;border:0!important;outline:0!important;border-radius:18px!important;background:#fff!important;color:#243222!important;box-shadow:0 18px 50px rgba(0,0,0,.24)!important;transform:none!important;filter:none!important}
       #pw-ai-startup-dialog *{box-sizing:border-box!important}
       #pw-ai-startup-dialog h2{margin:0 42px 10px 0!important;color:#2f5e25!important;font-size:clamp(20px,4vw,25px)!important;line-height:1.25!important}
@@ -46,7 +48,8 @@
   }
 
   function setStatus(message) {
-    if (overlay) overlay.querySelector('#pw-ai-startup-status').textContent = message;
+    const status = overlay && overlay.querySelector('#pw-ai-startup-status');
+    if (status) status.textContent = message;
   }
 
   function stopPolling() {
@@ -58,12 +61,12 @@
     dismissed = true;
     stopPolling();
     if (rememberDismissal) {
-      try { sessionStorage.setItem(DISMISSED_KEY, '1'); } catch (_) { /* Ignore storage errors. */ }
+      try { sessionStorage.setItem(DISMISSED_KEY, '1'); } catch (_) {}
     }
     if (overlay) overlay.remove();
     overlay = null;
     document.documentElement.style.removeProperty('overflow');
-    document.body.style.removeProperty('overflow');
+    if (document.body) document.body.style.removeProperty('overflow');
   }
 
   function showPopup() {
@@ -76,13 +79,12 @@
         <button id="pw-ai-startup-close" type="button" aria-label="Close">×</button>
         <div aria-hidden="true" style="font-size:30px;margin-bottom:10px">🌱</div>
         <h2 id="pw-ai-startup-title">AI assistant is starting</h2>
-        <p id="pw-ai-startup-description">The PlantWellness AI service may be asleep after inactivity. Start it below; we'll keep checking until it is ready.</p>
+        <p id="pw-ai-startup-description">The PlantWellness AI service may be asleep after inactivity. Start it below; we'll check until it is ready.</p>
         <p id="pw-ai-startup-status" role="status" aria-live="polite">Checking AI service…</p>
         <button id="pw-ai-startup-start" type="button">Start AI assistant</button>
         <button id="pw-ai-startup-continue" type="button">Continue for now</button>
       </section>`;
     document.body.appendChild(overlay);
-    // Opaque overlay, no backdrop blur, and scoped !important rules prevent page CSS bleeding into the modal.
     document.documentElement.style.setProperty('overflow', 'hidden');
     document.body.style.setProperty('overflow', 'hidden');
     overlay.querySelector('#pw-ai-startup-close').addEventListener('click', () => closePopup({ rememberDismissal: true }));
@@ -105,7 +107,7 @@
       const data = await response.json();
       return data && data.status === 'ok' && data.service === 'plantwellness-ai';
     } catch (_) {
-      // Network/CORS/timeout failures are treated as not yet confirmed, not proof of an outage.
+      // A network/CORS/timeout failure is not treated as proof the server is down.
       return false;
     } finally {
       window.clearTimeout(timeout);
@@ -114,10 +116,8 @@
 
   async function checkAI() {
     if (dismissed) return;
-    // Queue a follow-up check if one is already running. This matters when the
-    // user returns from Render's wake-up tab while a request is timing out.
     if (checking) {
-      checkAgain = true;
+      checkQueued = true;
       return;
     }
 
@@ -132,29 +132,55 @@
     if (dismissed) return;
     if (ready) {
       stopPolling();
-      try { sessionStorage.setItem(READY_KEY, '1'); } catch (_) { /* Ignore storage errors. */ }
-      if (wakeTab && !wakeTab.closed) wakeTab.close();
+      try { sessionStorage.setItem(READY_KEY, '1'); } catch (_) {}
+      if (wakeTab && !wakeTab.closed) {
+        try { wakeTab.close(); } catch (_) {}
+      }
       closePopup();
       return;
     }
 
-    // A background tab may have throttled its polling timer. If focus/visibility
-    // requested another check, run it immediately rather than leaving the UI stuck.
-    if (checkAgain) {
-      checkAgain = false;
+    if (checkQueued) {
+      checkQueued = false;
       checkAI();
       return;
     }
 
     showPopup();
-    if (overlay && polls > 0) {
-      setStatus('The AI service is still starting. Checking again automatically…');
+    if (overlay) {
+      setStatus(wakeRequested
+        ? 'The AI service is still starting. This page will check automatically…'
+        : 'The AI service did not respond yet. You can start it below.');
       const button = overlay.querySelector('#pw-ai-startup-start');
       if (button && button.disabled) {
         button.disabled = false;
-        button.textContent = 'Check again';
+        button.textContent = wakeRequested ? 'Check status' : 'Start AI assistant';
       }
     }
+  }
+
+  function startAI() {
+    if (dismissed) return;
+    polls = 0;
+    wakeRequested = true;
+
+    const button = overlay && overlay.querySelector('#pw-ai-startup-start');
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Checking…';
+    }
+    setStatus('Opening the AI service to wake it up. Render may take a few minutes…');
+
+    // Open/navigate to the wake-up URL only once. Subsequent clicks just check status;
+    // they must not keep redirecting the user back to Render.
+    if (!wakeTab || wakeTab.closed) {
+      wakeTab = window.open(AI_HEALTH_URL, 'plantwellness_ai_wakeup');
+    } else {
+      try { wakeTab.focus(); } catch (_) {}
+    }
+
+    checkAI();
+    startPolling();
   }
 
   function startPolling() {
@@ -165,10 +191,12 @@
       if (polls >= MAX_POLLS) {
         stopPolling();
         if (overlay) {
-          setStatus('The AI service is taking longer than expected. You can keep this page open and try again.');
+          setStatus('The AI service is taking longer than expected. Return here and select Check status.');
           const button = overlay.querySelector('#pw-ai-startup-start');
-          button.disabled = false;
-          button.textContent = 'Try again';
+          if (button) {
+            button.disabled = false;
+            button.textContent = 'Check status';
+          }
         }
         return;
       }
@@ -176,29 +204,14 @@
     }, POLL_INTERVAL_MS);
   }
 
-  function startAI() {
-    if (dismissed) return;
-    polls = 0;
-    const button = overlay && overlay.querySelector('#pw-ai-startup-start');
-    if (button) {
-      button.disabled = true;
-      button.textContent = 'Starting…';
-    }
-    setStatus('Requesting the AI service. Render may take a few minutes to wake it up…');
-    // A real user click opens the health URL to trigger Render's cold start even if CORS blocks fetch.
-    if (!wakeTab || wakeTab.closed) wakeTab = window.open(AI_HEALTH_URL, 'plantwellness_ai_wakeup');
-    checkAI();
-    startPolling();
-  }
-
-  // Background tabs throttle timers. Recheck immediately when the user returns
-  // from the AI health tab so a ready service closes the popup without waiting.
   function recheckWhenActive() {
     if (document.visibilityState === 'visible' && !dismissed) checkAI();
   }
+
   window.addEventListener('focus', recheckWhenActive);
   document.addEventListener('visibilitychange', recheckWhenActive);
 
-  // A first health request wakes a sleeping Render service. If it times out, show the popup and offer a user-initiated wake action.
+  // Runs on every page where this script is included; success is remembered for this tab
+  // across navigation on the same origin, and a new tab/session checks again.
   checkAI();
 })();
