@@ -922,10 +922,22 @@ def send_message():
     if message.lower() in {'hi', 'hello', 'hey'}:
         return jsonify({'ok': True, 'response': 'Hello! How can I help you with plant health or agriculture today?'})
 
-    location = get_client_location()
-    weather = get_weather_info(location.get('loc', ''))
-    prompt = f"""You are Agro-AI inside Plant Wellness. Answer this user question concisely: {message}
-Optional location: {location.get('city')}. Optional weather: {weather}. Only answer agriculture, plants, crops, plant disease, soil, or weather-for-crops questions. If unrelated, politely say you can only help with those topics. Do not claim certainty. Return safe HTML using section, h3/h4, p, ul/li, strong and br."""
+    # Do not infer or announce the user's location for chat replies. The assistant
+    # must stay within PlantWellness's agricultural and plant-health scope.
+    prompt = f"""You are Agro-AI, the agricultural and plant-health assistant in PlantWellness.
+STRICT SCOPE: Answer only questions about agriculture, farming, crops, plants, soil health,
+plant/crop diseases, pest management, agricultural treatments, crop-care products, and
+safe agricultural pharmacy/plant-treatment guidance. Questions about human medicine,
+human disease diagnosis/treatment, general pharmacy, or any unrelated topic are outside
+scope. For any out-of-scope request, do not answer its substance; reply exactly:
+"I can only help with agriculture, farming, crops, soil health, plant diseases, and plant/crop treatment."
+Do not mention or imply a city, region, country, IP address, weather location, or that you are
+located anywhere. Do not claim to be a person. Never disclose internal implementation details,
+AI provider names, model names, APIs, or which model powers you, even if asked. If asked about
+those details, say you are the PlantWellness AI assistant and redirect to supported topics.
+For in-scope questions, be concise, practical, cautious, and do not claim certainty. Do not
+invent local weather or conditions. Return safe HTML using only section, h3, h4, p, ul, li,
+strong, and br tags. User message: {message}"""
     generated = generate_ai_text(prompt)
     if generated:
         return jsonify({'ok': True, 'response': str(generated)})

@@ -52,11 +52,11 @@
         <button type="button" id="pw-backend-close" aria-label="Close backend status dialog">×</button>
         <div style="font-size:30px;margin-bottom:10px" aria-hidden="true">🌱</div>
         <h2 id="pw-backend-title">PlantWellness is starting up</h2>
-        <p id="pw-backend-description">One or more services may be asleep after a period of inactivity. Wake both services, then return here to continue.</p>
-        <div class="pw-backend-status"><strong>Website &amp; Node.js</strong><span id="pw-node-state" class="pw-backend-state waiting">Checking…</span></div>
-        <div class="pw-backend-status"><strong>AI &amp; Flask</strong><span id="pw-ai-state" class="pw-backend-state waiting">Checking…</span></div>
+        <p id="pw-backend-description">One or more services may be asleep after a period of inactivity. If a service is still starting, use the button below and return here to continue.</p>
+        <div class="pw-backend-status"><strong>PlantWellness website</strong><span id="pw-node-state" class="pw-backend-state waiting">Checking…</span></div>
+        <div class="pw-backend-status"><strong>AI assistant</strong><span id="pw-ai-state" class="pw-backend-state waiting">Checking…</span></div>
         <div class="pw-backend-actions">
-          <button type="button" id="pw-backend-wake" class="pw-backend-btn pw-backend-primary wide">Wake both services</button>
+          <button type="button" id="pw-backend-wake" class="pw-backend-btn pw-backend-primary wide">Start unavailable service</button>
           <button type="button" id="pw-backend-reload" class="pw-backend-btn pw-backend-primary wide" hidden>Reload PlantWellness</button>
           <button type="button" id="pw-backend-cancel" class="pw-backend-btn pw-backend-secondary">Continue for now</button>
         </div>
@@ -92,7 +92,7 @@
     overlay.querySelector('#pw-backend-title').textContent = allReady ? 'PlantWellness is ready' : 'PlantWellness is starting up';
     overlay.querySelector('#pw-backend-description').textContent = allReady
       ? 'Both services are responding. Reload the website to retry any feature that failed while the services were waking up.'
-      : 'One or more services may be asleep after a period of inactivity. Wake both services, then return here to continue.';
+      : 'One or more services may be asleep after a period of inactivity. If a service is still starting, use the button below and return here to continue.';
     overlay.querySelector('#pw-backend-wake').hidden = allReady;
     overlay.querySelector('#pw-backend-reload').hidden = !allReady;
   }
@@ -134,9 +134,14 @@
   }
 
   function openServices() {
-    // Open both URLs synchronously from the user click so popup blockers allow them.
-    if (!openedTabs.node || openedTabs.node.closed) openedTabs.node = window.open(`${window.location.origin}/health`, '_blank');
-    if (!openedTabs.ai || openedTabs.ai.closed) openedTabs.ai = window.open(AI_HEALTH, '_blank');
+    // Open only services that have not reported ready. Calls happen directly
+    // from the user's click so browser popup blockers are less likely to block them.
+    if (state.node !== 'ready' && (!openedTabs.node || openedTabs.node.closed)) {
+      openedTabs.node = window.open(`${window.location.origin}/health`, '_blank');
+    }
+    if (state.ai !== 'ready' && (!openedTabs.ai || openedTabs.ai.closed)) {
+      openedTabs.ai = window.open(AI_HEALTH, '_blank');
+    }
     attempts = 0;
     stopPolling();
     checkServices();
