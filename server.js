@@ -16,7 +16,7 @@ const { protect } = require('./middleware/authMiddleware');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
-const AI_BACKEND_URL = String(process.env.AI_BACKEND_URL || process.env.FLASK_URL || '').replace(/\/$/, '');
+const AI_BACKEND_URL = String(process.env.AI_BACKEND_URL || process.env.FLASK_URL || 'https://plantwellness-ai.onrender.com').replace(/\/$/, '');
 const FRONTEND_URL = String(process.env.frontend_url || process.env.FRONTEND_URL || '').replace(/\/$/, '');
 const DATABASE_URI = process.env.DATABASE_URI;
 
@@ -449,7 +449,7 @@ app.post('/api/predict-disease', (req, res) => {
     try {
       // Wake/check the AI service before uploading the image. This avoids forwarding
       // Render's temporary cold-start 502 page as a diagnosis failure.
-      const aiReady = await waitForAIBackendReady(90000);
+      const aiReady = await waitForAIBackendReady(210000);
       if (!aiReady) {
         fs.promises.unlink(req.file.path).catch(() => {});
         return res.status(503).json({ status: 'error', message: 'The AI service is still starting. Please wait a moment and try the diagnosis again.' });
