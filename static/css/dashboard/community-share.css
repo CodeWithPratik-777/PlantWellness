@@ -1,0 +1,47 @@
+#PostDiseaseName {
+    color: #33621c;
+    font-size: 1rem;
+}
+
+#submit-post {
+    background-color: #33621c;
+    color: white;
+}
+
+.modal-body {
+    scrollbar-width: none; 
+    -ms-overflow-style: none; 
+}
+
+.modal-body::-webkit-scrollbar {
+    display: none; 
+}
+
+
+@media (max-width: 768px) {
+    #viewModal .modal-dialog {
+        max-width: 95%;
+    }
+
+    #PostDiseaseName{
+        font-size: 1rem;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1200px) {
+    #viewModal .modal-dialog {
+        max-width: 85%;
+    }
+}
+
+@media (min-width: 1200px) {
+    #viewModal .modal-dialog {
+        max-width: 55%;
+    }
+}
+
+@media (max-width: 380px) {
+    #PostDiseaseName{
+        font-size: 1rem;
+    }
+}

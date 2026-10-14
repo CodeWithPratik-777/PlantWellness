@@ -1,0 +1,270 @@
+.card {
+    padding: 15px;
+    margin: 10px 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    background-color: #fff;
+    width: 100%;
+}
+
+.card-img-top {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+.card-title,
+#toggleCureLevel,
+#toggleCurePercentage,
+#cureDiseaseName,#reportDiseaseName {
+    color: #33621c;
+    font-size: 1rem;
+}
+
+.card-footer,
+.modal-header,
+.modal-footer {
+    font-size: 0.9rem;
+    padding: 10px 15px;
+    text-align: center;
+}
+
+.btn {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s, opacity 0.3s;
+}
+
+.custom-view-btn,
+.custom-delete-btn,
+.custom-report-btn,
+.custom-cure-btn,
+.custom-soil-btn,
+#cureButton,
+#analyzeSoilButton,
+#keepTrackButton,
+#submitReport {
+    background-color: #33621c;
+    color: white;
+}
+
+.custom-progress-bar {
+    background-color: #33621c; 
+}
+
+.custom-view-btn:hover,
+.custom-delete-btn:hover,
+.custom-report-btn:hover,
+.custom-cure-btn:hover,
+.custom-soil-btn:hover,
+#toggleCureLevel:hover,
+#toggleCurePercentage:hover {
+    opacity: 0.85;
+}
+
+.modal-content {
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+}
+
+.btn-group,
+.btn-group-vertical,
+.btn {
+    display: inline-flex;
+    width: 100%;
+    margin-top: 3px;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+}
+
+.modal-dialog {
+    margin: 3vh auto;
+}
+
+.modal-body {
+    font-size: 1rem;
+    color: #333;
+}
+
+.modal-dialog-scrollable .modal-content {
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.modal-dialog-scrollable .modal-body {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.icon-container {
+    font-size: 3rem;
+    color: #33621c;
+    animation: bounce 2s infinite;
+}
+
+#imageCarousel {
+    max-height: 42vh !important;
+    max-width: 430px;
+    margin: 20px auto;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+#soil-popup-container{
+    display: none !important;
+}
+
+
+select {
+    width: 100%;
+    padding: 8px;
+    margin: 10px 0;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    outline: none;
+}
+
+@media (max-width: 768px) {
+    .col-md-6,
+    .modal-dialog {
+        max-width: 100%;
+        flex: 0 0 100%;
+    }
+
+    .modal-content{
+        margin: 0vh 2vw;
+    }
+
+    .card-title, #toggleCureLevel, #toggleCurePercentage, #cureDiseaseName{
+        font-size: 1rem;        
+    }
+
+    .custom-view-btn,
+    .custom-delete-btn,.custom-report-btn,.custom-cure-btn,.custom-soil-btn {
+        margin-right: 0;
+        border-radius: 20px;
+    }
+
+    #viewModal .modal-dialog {
+        max-width: 95%;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1200px) {
+    .col-md-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+
+    .modal-dialog,
+    #viewModal .modal-dialog {
+        max-width: 85%;
+    }
+
+    .btn-group,
+    .btn-group-vertical{
+        position: relative;
+        display: inline-flex;
+        gap: 5px;
+        justify-content: space-evenly;
+    }
+
+    .btn{
+        width: -webkit-fill-available;
+    }
+}
+
+@media (min-width: 1200px) {
+    .col-md-6 {
+        flex: 0 0 33.33%;
+        max-width: 33.33%;
+    }
+
+    .modal-dialog,
+    #viewModal .modal-dialog {
+        max-width: 55%;
+    }
+
+    .btn {
+        width: -webkit-fill-available;
+        float: none; 
+    }
+}
+
+@media (min-width: 1026px) and (max-width: 1199px) {
+    .custom-col {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+
+@media (min-width: 1200px) {
+    .custom-col {
+        flex: 0 0 33.33%;
+        max-width: 33.33%;
+    }
+}
+
+@media only screen and (max-width: 768px) {
+    #imageCarousel {
+        max-width: 90%;
+    }
+}
+
+@media only screen and (max-width: 480px) {
+    #imageCarousel {
+        max-width: 95%;
+    }
+}
+
+@media (max-width: 380px) {
+    .btn-group,
+    .btn-group-vertical {
+        display: block;
+    }
+
+
+    .btn {
+        display: block;
+        width: 100%;
+        margin-top: 3px;
+    }
+
+    .modal-content {
+        margin: 0vh 0.5vw;
+    }
+
+    .card-title, #toggleCureLevel, #toggleCurePercentage, #cureDiseaseName {
+        font-size: 1rem;
+    }
+
+    .custom-view-btn,
+    .custom-delete-btn,.custom-report-btn,.custom-cure-btn,.custom-soil-btn {
+        border-radius: 20px !important;
+        margin-right: 0;
+    }
+}
+
+
+.treatment-feedback-content { color: #26352a; line-height: 1.65; overflow-wrap: anywhere; }
+.treatment-feedback-content p { margin: 0 0 .8rem; white-space: normal; }
+.treatment-feedback-content .treatment-section-title { color: #33621c; font-weight: 700; margin: 1.1rem 0 .45rem; padding-bottom: .3rem; border-bottom: 1px solid #e2eadf; }
+.treatment-feedback-content .treatment-list { padding-left: 1.35rem; margin: .35rem 0 .9rem; }
+.treatment-feedback-content .treatment-list li { padding-left: .15rem; margin-bottom: .4rem; }
+
+/* Readable saved disease/treatment guidance in View and Keep Track modals */
+#disease-info-content, #cureResultContent { line-height: 1.7; overflow-wrap: anywhere; }
+.treatment-feedback-content h5, .treatment-feedback-content h6 { color: #285d1b; font-weight: 700; margin: 1.15rem 0 .5rem; }
+.treatment-feedback-content h6:first-child { margin-top: 0; }
+.treatment-feedback-content p { margin: 0 0 .8rem; }
+.treatment-feedback-content ul { padding-left: 1.35rem; margin: .35rem 0 1rem; }
+.treatment-feedback-content li { margin-bottom: .45rem; }
+#viewModal .modal-dialog, #cureResultModal .modal-dialog { max-width: min(900px, calc(100vw - 2rem)); }
+#viewModal .modal-body, #cureResultModal .modal-body { max-height: min(72vh, 760px); overflow-y: auto; }
+@media (max-width: 576px) { #viewModal .modal-dialog, #cureResultModal .modal-dialog { max-width: calc(100vw - 1rem); margin: .5rem auto; } #viewModal .modal-body, #cureResultModal .modal-body { padding: 1rem; max-height: 75vh; } }

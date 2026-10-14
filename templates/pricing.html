@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Plant Wellness</title>
+    <link href="/static/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/css/pricing.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+
+    <link rel="shortcut icon" href="../static/images/logo.png" type="image/x-icon">
+    <link rel="stylesheet" href="/static/css/prototype-polish.css">
+</head>
+
+<body>
+    <div id="loader"></div>
+    <div id="home_container">
+            <nav class="navbar navbar-expand-lg navbar-light shadow-sm">
+                <div class="container">
+                    <a class="navbar-brand" href="/">
+                        <img src="../static/images/logo.png" style="margin-bottom: 0.5vh; height: 40px; width: 40px;">
+                        <span class="ml-2">Plant Wellness</span>
+                    </a>
+                    <button class="navbar-toggler" style="background-color: white;" type="button" data-toggle="collapse" data-target="#navbarNav"
+                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarNav">
+                        <ul class="navbar-nav ml-auto align-items-center">
+                            <li class="nav-item">
+                                <a class="nav-link" href="/">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/community">Community</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link active" href="/pricing">Pricing</a>
+                            </li>
+                            <li class="nav-item authLink" style="display: none;">
+                                <a class="nav-link" href="/login">Login</a>
+                            </li>
+                            <li class="nav-item authLink" style="display: none;">
+                                <a class="nav-link" href="/signup">Signup</a>
+                            </li>
+                            <li class="nav-item dropdown" id="more-dropdown" style="display: none;">
+                                <a class="nav-link dropdown-toggle" href="#" id="moreDropdown" role="button"
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    More
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="moreDropdown">
+                                    <a class="dropdown-item" href="/contact">Contact Us</a>
+                                    <a class="dropdown-item" style="border-top: 1px solid #8080803b;" href="/t&c">Terms & Conditions</a>
+                                </div>
+                            </li>
+                            <li class="nav-item moreLink" style="display: none;">
+                                <a class="nav-link" href="/contact">Contact Us</a>
+                            </li>
+                            <li class="nav-item moreLink" style="display: none;">
+                                <a class="nav-link" href="/t&c">Terms & Conditions</a>
+                            </li>
+                            <li class="nav-item dropdown" id="user-dropdown" style="display: none;">
+                                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <img src="/static/images/user profile pictures/default-profile-picture.png"
+                                        class="rounded-circle" id="profile-pic-preview">
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
+                                    <a class="dropdown-item" href="/dashboard">Dashboard</a>
+                                    <a class="dropdown-item" style="border-top: 1px solid #8080803b;" href="#" id="logout">Logout</a>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+
+
+            <section id="pricing" class="pricing-content section-padding" style="padding-top: 5rem;">
+                <div class="container">					
+                    <div class="section-title text-center">
+                        <h1>Pricing Plan</h1>
+                        <p>Start for free and upgrade anytime to access advanced tools for better plant health management.</p>
+                    </div>					
+                    <div class="row text-center justify-content-center">									
+                        <div class="col-lg-4 col-sm-4 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
+                            <div class="single-pricing">
+                                <div class="price-head">								
+                                    <h2>Free</h2>
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                                <h1 class="price">&#8377;0</h1>
+                                <ul>
+                                    <li>1 Community Post Upload</li>
+                                    <li>Limited Access to Cure Tracking</li>
+                                    <li>Limited Access to Soil Analysis</li>
+                                    <li>Limited Access to Agro AI</li>                               
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-sm-4 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.3s" data-wow-offset="0">
+                            <div class="single-pricing single-pricing-white">
+                                <div class="price-head">								
+                                    <h2>Premium</h2>
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                                <span class="price-label">Best</span>
+                                <h1 class="price">&#8377;149</h1>
+                                <h5>Monthly</h5>
+                                <ul>
+                                    <li>Unlimited Community Post Uploads</li>
+                                    <li>Advanced Cure Tracking with History</li>
+                                    <li>Full Soil Analysis & AI Recommendations</li>
+                                    <li>Complete Access to Agro AI</li>
+                                </ul>
+                                <% if (activePlan === 'free') { %>
+                                    <a href="#" id="upgrade-to-premium" style="color: white;">Get started</a>
+                                    <p class="pw-sandbox-note mt-3 mb-0" style="color: white; opacity: 0.9;">PhonePe sandbox/test mode is used for this demo. Real payments are not required.</p>
+                                    <details class="mt-3 text-center" style="font-size:.85rem;">
+                                        <summary style="cursor:pointer; color: white; opacity: 0.9;">View sandbox payment reference</summary>
+                                        <p class="pw-sandbox-note mt-2 mb-2" style="color: white; opacity: 0.9;">These provider-supplied sandbox details are for testing only. Never use them for real payments.</p>
+                                        <img src="/static/images/phonepe-sandbox-test-details.png" alt="PhonePe sandbox test payment details" class="img-fluid rounded border" loading="lazy">
+                                    </details>
+                                <% } else { %>
+                                    <a href="#" id="active-plan" class="btn btn-secondary disabled" aria-disabled="true">Active Plan</a>
+                                <% } %>
+                            
+                            </div>
+                        </div>	  
+                    </div>
+                </div>
+            </section>
+
+        
+    </div>
+<script src="/static/js/preloader.js"></script>
+    <script src="/static/js/jquery.min.js"></script>
+    <script src="/static/js/bootstrap.bundle.min.js"></script>
+    <script src="/runtime-config.js"></script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/pricing.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+</body>
+
+</html>

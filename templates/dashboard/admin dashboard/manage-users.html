@@ -1,0 +1,197 @@
+<h2>Manage Users</h2>
+<hr>
+
+<div class="container user-list-container">
+  <div class="row mb-3" id="search-user" style="display: none;">
+      <div class="col-md-12">
+          <div class="input-group" style="align-items: baseline;">
+              <input type="text" id="user-search-input" class="form-control" placeholder="Search by username or user-id...">
+              <button class="btn" id="send-message-all-btn" style="background-color: transparent;" type="button">
+                  <i class="fas fa-bullhorn fa-lg" style="color: #1f511c !important;"></i>
+              </button>
+          </div>
+      </div>
+  </div>
+
+  <div class="row">
+      <div id="manage-user-container"></div>
+  </div>
+</div>
+
+
+
+<div class="modal fade" id="sendMessageModal" tabindex="-1" aria-labelledby="sendMessageModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="sendMessageModalLabel">Send Message To "<span class="username"></span>"</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="messageDescription">Message Description</label>
+          <textarea class="form-control" id="messageDescription" rows="4" maxlength="1500" placeholder="Enter the message..."></textarea>
+          <div class="form-text invalid-feedback">Please provide a message.</div>
+          <small class="form-text text-muted">Maximum 1500 characters.</small>
+        </div>
+        
+        <div class="form-group">
+          <label for="messageFormat">Select Message Format</label>
+          <select class="form-control" id="messageFormat">
+            <option value="info">Info</option>
+            <option value="warning">Warning</option>
+            <option value="danger">Danger</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        <button type="button" class="btn" id="send-message-btn">Send Message</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="sendMessageToAllModal" tabindex="-1" aria-labelledby="sendMessageToAllModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="sendMessageToAllModalLabel">Send Notification to All Users</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="message-To-All-Description">Notification Message</label>
+          <textarea class="form-control" id="message-To-All-Description" rows="4" maxlength="1500" placeholder="Enter the message..."></textarea>
+          <div class="form-text invalid-feedback">Message cannot be empty.</div>
+          <small class="form-text text-muted">Max 1500 characters.</small>
+        </div>
+        
+        <div class="form-group">
+          <label for="message-To-All-Format">Notification Type</label>
+          <select class="form-control" id="message-To-All-Format">
+            <option value="info">Info</option>
+            <option value="warning">Warning</option>
+            <option value="danger">Danger</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        <button type="button" class="btn" id="send-message-to-all-btn">Send Notification</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="banUserModal" tabindex="-1" aria-labelledby="banUserModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="banUserModalLabel">Ban User "<span id="banUsername"></span>"</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="banReason">Reason for Ban</label>
+          <textarea class="form-control" id="banReason" rows="4" required placeholder="Enter the reason..."></textarea>
+          <div class="form-text invalid-feedback" id="banReason-invalid-feedback"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="banDuration">Select Ban End Date or Choose Permanent</label>
+          <div class="input-group">
+            <input type="date" class="form-control" id="banEndDate">
+            <div class="input-group-append">
+              <div class="input-group-text">
+                <input type="checkbox" id="permanentBan" aria-label="Permanent Ban">
+                <label for="permanentBan" class="ml-2" style="margin: auto;">Permanent</label>
+              </div>
+            </div>
+            <div class="form-text invalid-feedback" id="banDuration-invalid-feedback"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        <button type="button" class="btn" id="ban-user-btn">Ban User</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="viewModal" tabindex="-1" aria-labelledby="viewModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+          <div class="modal-header">
+              <h5 class="modal-title" id="viewModalLabel"><span class="username"></span>'s Inbox</h5>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+              </button>
+          </div>
+          <div class="modal-body" id="inbox-info-content">
+          </div>
+      </div>
+  </div>
+</div>
+
+<div class="modal fade" id="viewHistoryModal" style="padding-right: 0px;" tabindex="-1" aria-labelledby="viewHistoryModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+          <div class="modal-header">
+              <h5 class="modal-title" id="viewHistoryModalLabel"><span class="username"></span>'s Diagnosis History</h5>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+              </button>
+          </div>
+          <div class="modal-body" id="history-info-content">
+          </div>
+      </div>
+  </div>
+</div>
+
+
+<div class="modal fade" id="viewHistoryDetailsModal" style="padding-right: 0px;" tabindex="-1" aria-labelledby="viewHistoryDetailsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+          <div class="modal-header">
+              <h5 class="modal-title" id="viewHistoryDetailsModalLabel">Diagnosis Information</h5>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+              </button>
+          </div>
+          <div class="modal-body" id="history-diagnosis-info-content">
+          </div>
+      </div>
+  </div>
+</div>
+
+
+<div class="modal fade" id="viewInboxModal" tabindex="-1" aria-labelledby="viewInboxModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+          <div class="modal-header">
+              <h5 class="modal-title" id="viewInboxModalLabel">Full Info</h5>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+              </button>
+          </div>
+          <div class="modal-body" id="inbox-full-info-content">
+          </div>
+      </div>
+  </div>
+</div>
+  
+
+<div id="loading">
+    <div class="spinner"></div>
+</div>

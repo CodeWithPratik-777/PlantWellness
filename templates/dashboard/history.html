@@ -1,0 +1,373 @@
+<h2>History</h2>
+<hr>
+
+<div id="history-container" class="row"></div>
+
+
+<div class="modal fade" id="viewModal" tabindex="-1" aria-labelledby="viewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewModalLabel">Disease Information</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="disease-info-content">
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="reportModalLabel">
+                    Report Issue for <span id="reportDiseaseName" class="badge"></span>
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="reportForm">
+                    <div class="form-group">
+                        <label for="predictionIssueType">Issue Type</label>
+                        <select id="predictionIssueType" class="form-control">
+                            <option value="incorrect-prediction">Incorrect Disease Prediction</option>
+                            <option value="inappropriate-content">Inappropriate Content in Description</option>
+                            <option value="missing-information">Missing Information</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="additionalComments">Describe the Issue <span class="text-danger">*</span></label>
+                        <textarea id="additionalComments" class="form-control" placeholder="Please provide details about the issue..." rows="4" required></textarea>
+                        <div class="invalid-feedback">Please provide details about the issue.</div>
+                    </div>
+                    <div class="form-group mb-3">
+                        <div class="contact-display" style="display: flex; align-items: center; background-color: #f8f9fa; padding: 10px; border: 1px solid #ced4da; border-radius: 5px;">
+                            <i class="fas fa-envelope" style="margin-right: 10px; color: #6c757d;"></i>
+                            <span id="contactEmail" style="font-size: 1rem; color: #495057;"></span>
+                        </div>
+                        <small class="form-text text-muted mt-2">We’ll address your issue via this email.</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="submitReport" class="btn">Submit Report</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="cureModal" tabindex="-1" aria-labelledby="cureModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cureModalLabel">
+                    Cure Information for <span id="cureDiseaseName" class="badge"></span>
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Based on previous cure recommendations, how much did you cure the disease?</p>
+
+                <form id="cureForm">
+                    <input type="hidden" id="cureDiseaseInfo" name="disease_info"> 
+
+                    <div id="curePercentageContainer" class="form-group">
+                        <label for="curePercentage">Cure Percentage (0-100%)</label>
+                        <input type="number" id="curePercentage" class="form-control cure-data" min="0" max="100" step="1" placeholder="Enter percentage" required>
+                        <div class="invalid-feedback">Required.</div> 
+
+                        <div id="toggleCureLevelContainer">
+                            <a href="#" id="toggleCureLevel" class="d-block mt-2">Unsure? Select a cure level.</a>
+                        </div>
+                    </div>
+
+                    <div id="cureLevelContainer" class="form-group" style="display: none;">
+                        <select id="cureLevel" class="form-control">
+                            <option value="" disabled selected>Choose Improvement Level</option>
+                            <option value="low">Low (0-29% Improvement)</option>
+                            <option value="moderate">Moderate (30-69% Improvement)</option>
+                            <option value="high">High (70-99% Improvement)</option>
+                            <option value="fully-cure">Complete (100% Improvement)</option>
+                        </select>
+                        <div class="invalid-feedback">Required.</div> 
+                        <div id="toggleCurePercentageContainer">
+                            <a href="#" id="toggleCurePercentage" class="d-block mt-2">Unsure? Enter a percentage.</a>
+                        </div>
+                    </div>
+
+                    <div id="whatWentWrong" class="form-group" style="display: none;">
+                        <select id="cureIssueType" class="form-control">
+                            <option value="" disabled selected>What went wrong?</option>
+                            <option value="ineffective-treatment">Ineffective Treatment</option>
+                            <option value="side-effects">Side Effects</option>
+                            <option value="missed-doses">Missed Doses</option>
+                        </select>
+                        <div class="invalid-feedback">Required.</div> 
+                    </div>
+                </form>
+                <button type="button" id="cureButton" class="btn" style="display: none;"></button>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<style>
+#soilModal .soil-analysis-dialog { width: min(640px, calc(100% - 1rem)); max-width: 640px; margin: .5rem auto; }
+#soilModal .modal-content { max-height: calc(100vh - 1rem); border-radius: 14px; }
+#soilModal .modal-body { overflow-y: auto; }
+#soilModal .form-control { width: 100%; min-height: 44px; border-radius: 10px; }
+#soilModal .form-check { padding-left: 1.5rem; }
+#soilModal .form-check-input { margin-left: -1.25rem; }
+#soilModal #analyzeSoilButton { background: #33621c; border-color: #33621c; color: #fff; min-height: 44px; }
+@media (max-width: 575.98px) {
+  #soilModal .soil-analysis-dialog { width: calc(100% - .5rem); margin: .25rem auto; }
+  #soilModal .modal-header, #soilModal .modal-body { padding: 1rem; }
+  #soilModal .modal-title { font-size: 1.05rem; }
+}
+
+/* Modern, responsive soil-analysis form and results */
+#soilModal .modal-content, #soilAnalysisResultModal .modal-content {
+  border: 1px solid #e0e8dc; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 18px 55px rgba(20, 45, 16, .18); background: #fff;
+}
+#soilModal .modal-header, #soilAnalysisResultModal .modal-header {
+  padding: 1.1rem 1.4rem; background: linear-gradient(135deg,#f5f9f2,#fff);
+  border-bottom: 1px solid #e4ecdf;
+}
+#soilModal .modal-title, #soilAnalysisResultModal .modal-title { color:#244c1c; font-weight:700; }
+#soilModal .modal-body, #soilAnalysisResultModal .modal-body { padding: clamp(1rem, 3vw, 1.65rem); }
+#soilModal .form-group { margin-bottom: 1.05rem; }
+#soilModal label { color:#263b25; font-weight:600; margin-bottom:.45rem; }
+#soilModal .form-control { border:1px solid #d6e2d0; background:#fbfdf9; transition:border-color .15s,box-shadow .15s; }
+#soilModal .form-control:focus { border-color:#477d35; box-shadow:0 0 0 .2rem rgba(51,98,28,.14); background:#fff; }
+#soilModal .form-check { padding: .9rem 1rem .9rem 2.25rem; background:#f5f9f2; border:1px solid #e1ebdc; border-radius:12px; }
+#soilModal .form-check-input { margin-top:.25rem; }
+#soilModal .alert { border-radius:12px; border:1px solid #e3eadf; background:#f7faf5; }
+#soilModal #analyzeSoilButton { border-radius:11px; font-weight:700; box-shadow:0 5px 14px rgba(51,98,28,.18); }
+#soilAnalysisResultModal .modal-dialog { width:min(900px,calc(100% - 1.25rem)); max-width:900px; }
+#soilAnalysisResultModal .modal-body { max-height:calc(100vh - 150px); overflow-y:auto; }
+#soilAnalysisResultContent { color:#354235; font-size:1rem; line-height:1.75; overflow-wrap:anywhere; }
+#soilAnalysisResultContent section { margin:0 0 1rem; padding:1.05rem 1.15rem; border:1px solid #e1ebdc; border-left:4px solid #477d35; border-radius:12px; background:#fff; }
+#soilAnalysisResultContent h3 { color:#28551f; font-size:1.15rem; font-weight:750; margin:0 0 .65rem; line-height:1.35; }
+#soilAnalysisResultContent h4 { color:#315b29; font-size:1.02rem; font-weight:700; margin:.85rem 0 .4rem; }
+#soilAnalysisResultContent p { margin:0 0 .65rem; }
+#soilAnalysisResultContent p:last-child { margin-bottom:0; }
+#soilAnalysisResultContent ul, #soilAnalysisResultContent ol { padding-left:1.35rem; margin:.4rem 0 .2rem; }
+#soilAnalysisResultContent li { padding-left:.15rem; margin:.3rem 0; }
+#soilAnalysisResultContent strong { color:#263f22; }
+@media(max-width:575.98px) {
+  #soilAnalysisResultModal .modal-dialog { width:calc(100% - .5rem); margin:.25rem auto; }
+  #soilAnalysisResultModal .modal-header, #soilModal .modal-header { padding:.9rem 1rem; }
+  #soilAnalysisResultModal .modal-body { max-height:calc(100dvh - 115px); padding:.75rem; }
+  #soilAnalysisResultContent section { padding:.85rem; margin-bottom:.7rem; }
+  #soilAnalysisResultContent h3 { font-size:1.05rem; }
+}
+
+</style>
+
+<div class="modal fade" id="soilModal" tabindex="-1" aria-labelledby="soilModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable soil-analysis-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="soilModalLabel">
+                    Soil Analysis for <span id="soilSelectedCropHeading">Selected crop</span>
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body soil-analysis-body">
+                <p class="text-muted mb-4" id="soilAnalysisIntro">
+                    Select the soil type and field conditions for your selected crop. Enable local weather to automatically use your location and current conditions.
+                </p>
+
+                <form id="soilForm">
+                    <div class="form-group">
+                        <label for="soil-type" class="font-weight-bold">Agricultural soil type</label>
+                        <select id="soil-type" class="form-control" required>
+                            <option value="">Choose your soil type</option>
+                            <optgroup label="Indian Soil Groups">
+                                <option value="Alluvial soil">Alluvial soil</option>
+                                <option value="Black cotton soil (Vertisol)">Black cotton soil (Regur / Vertisol)</option>
+                                <option value="Red and yellow soil">Red and yellow soil</option>
+                                <option value="Laterite soil">Laterite soil</option>
+                                <option value="Desert / arid soil">Arid / desert soil</option>
+                                <option value="Mountain / forest soil">Forest and mountain soil</option>
+                                <option value="Saline / alkaline soil">Saline / alkaline soil</option>
+                                <option value="Peaty and marshy soil">Peaty and marshy soil</option>
+                            </optgroup>
+                            <optgroup label="Soil Texture (used across India)">
+                                <option value="Sandy soil">Sandy</option>
+                                <option value="Sandy loam soil">Sandy loam</option>
+                                <option value="Loamy soil">Loamy</option>
+                                <option value="Silty soil">Silty</option>
+                                <option value="Clay loam soil">Clay loam</option>
+                                <option value="Clay soil">Clay</option>
+                            </optgroup>
+                            <option value="Unknown soil type">I am not sure</option>
+                        </select>
+                        <div class="invalid-feedback">Please select a soil type.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="water-retention">Water drainage / retention</label>
+                        <select id="water-retention" class="form-control" required>
+                            <option value="low">Dries quickly / drains fast</option>
+                            <option value="moderate" selected>Moderate water retention</option>
+                            <option value="high">Holds water / drains slowly</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="soil-strength">Soil compaction</label>
+                        <select id="soil-strength" class="form-control" required>
+                            <option value="soft">Loose and easy to dig</option>
+                            <option value="medium" selected>Moderately firm</option>
+                            <option value="hard">Hard / compacted</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="organic-matter">Organic matter (your estimate)</label>
+                        <select id="organic-matter" class="form-control" required>
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Moderate / not sure</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fertilizer-type">Fertilizer / soil amendment used</label>
+                        <select id="fertilizer-type" class="form-control" required>
+                            <option value="none">None recently</option>
+                            <option value="organic" selected>Organic compost / manure</option>
+                            <option value="inorganic">Commercial fertilizer</option>
+                            <option value="both">Both organic and commercial</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="soil-ph">Soil pH (optional, from a test)</label>
+                        <input type="number" id="soil-ph" class="form-control" min="0" max="14" step="0.1" inputmode="decimal" oninput="if (this.value !== '') { const n = Number(this.value); if (n < 0) this.value = 0; if (n > 14) this.value = 14; }" placeholder="0–14 (e.g. 6.5; leave blank if unknown)" aria-describedby="soil-ph-help"><small id="soil-ph-help" class="form-text text-muted">Valid range: 0.0 to 14.0.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="soil-crop">Selected crop</label>
+                        <input type="text" id="soil-crop" class="form-control" maxlength="80" readonly aria-readonly="true">
+                        <small class="form-text text-muted">This crop is taken from the diagnosis you selected and cannot be changed here.</small>
+                    </div>
+
+                    <div class="form-group form-check">
+                        <input type="checkbox" class="form-check-input" id="use-soil-weather">
+                        <label class="form-check-label" for="use-soil-weather">Use my current local weather for more relevant advice (optional)</label>
+                        <small class="form-text text-muted">When enabled, your browser may share approximate coordinates to retrieve current weather and broad area context. If unavailable or denied, you can continue without weather.</small>
+                    </div>
+
+                    <div class="alert alert-light small" role="note">
+                        This provides general guidance from your selections, not a laboratory soil test. Nutrient levels cannot be determined reliably from soil type or appearance alone.
+                    </div>
+                    <button type="submit" id="analyzeSoilButton" class="btn btn-success btn-block mt-3">Analyze soil</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="soilAnalysisResultModal" tabindex="-1" aria-labelledby="soilAnalysisResultModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="soilAnalysisResultModalLabel">Soil Analysis Feedback</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="imageCarousel" class="carousel slide" data-ride="carousel">
+                    <div class="carousel-inner" id="carouselImages">
+                    </div>
+                    <a class="carousel-control-prev" href="#imageCarousel" role="button" data-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="sr-only">Previous</span>
+                    </a>
+                    <a class="carousel-control-next" href="#imageCarousel" role="button" data-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="sr-only">Next</span>
+                    </a>
+                </div>      
+                
+                <div class="soil-result-banner"><h3 class="text-center" id="predictedSoilType"></h3><p class="text-center text-muted mb-3">Crop-specific guidance based on your selected soil and field parameters</p></div>
+
+                <div id="soilAnalysisResultContent"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="cureResultModal" tabindex="-1" aria-labelledby="cureResultModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cureResultModalLabel">Treatment Feedback</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="cureResultContent">
+                </div>
+                <button type="button" id="keepTrackButton" class="btn mt-3">Keep Track</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="soil-popup-container" class="popup-overlay d-flex justify-content-center align-items-center">
+    <div class="popup-content col-lg-6 col-md-8 col-sm-10 p-4 rounded shadow-lg bg-white position-relative">
+        <button type="button" class="close-button position-absolute" style="outline: none;">
+            &times;
+        </button>
+        <div class="text-center">
+            <h5 id="analyzing-error" class="mt-3"></h5>
+        </div>
+    </div> 
+</div>
+
+
+
+<div id="popup-container" class="popup-overlay d-flex justify-content-center align-items-center">
+    <div class="popup-content d-flex col-lg-6 col-md-8 col-sm-10 p-4 rounded shadow-lg bg-white position-relative text-center">
+        <div class="alert-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none" stroke="#ffc107" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 16.59a2 2 0 0 0 1.71 3.41h16.94a2 2 0 0 0 1.71-3.41L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+        </div>
+        <div id="popup-text-container">
+            <h3 class="session-expired-title">Your session has expired</h3>
+            <p class="popup-message">Please log in again to continue using the app</p>
+            <a href="/login" id="login-link">Login</a>
+        </div>
+    </div>
+</div>
+
+
+<div id="loading">
+    <div class="spinner"></div>
+</div>

@@ -1,0 +1,41 @@
+
+
+
+.delete-section {
+    background-color: #f8d7da;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 20px;
+    border: 1px solid #f5c6cb;
+}
+.delete-section h3 {
+    color: #721c24;
+    margin-bottom: 10px;
+}
+.delete-section p {
+    color: #721c24;
+    margin-bottom: 15px;
+}
+.delete-section button {
+    background-color: #dc3545;
+    color: #fff;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s ease;
+    outline: none;
+}
+.delete-section button:hover {
+    background-color: #c82333;
+}
+@media (max-width: 600px) {
+    .delete-section p {
+        font-size: 14px;
+    }
+    .delete-section button {
+        font-size: 14px;
+        padding: 10px 20px;
+    }
+}

@@ -1,0 +1,51 @@
+.user-list-container {
+    margin-top: 20px;
+}
+
+#sort-user-community-dropdown{
+    padding: 7px 10px;
+    outline: none;
+    border: 1px solid #1f511c;
+    border-radius: 5px;
+  }
+
+.community-view-btn,.community-delete-btn,.community-report-btn,.community-comments-btn,.delete-report-btn,.community-view-post-btn{
+    color: #1f511c;
+    background-color: transparent;
+}
+
+
+#manage-user-community-container{
+    width: -webkit-fill-available;
+}
+
+#user-search-input{
+    margin: 0vh 0.5vw;
+    border-radius: 25px;
+    outline: none;
+    padding: 9px;
+    padding-left: 20px;
+    margin-bottom: 2vh;
+    border: 1px solid #33621c;
+  }
+  
+  #user-search-input:focus,#user-search-input:active {
+    outline: none !important;
+    box-shadow: none;
+  }
+
+.delete-comment{
+    background-color: #33621c;
+    border-color: #33621c;
+    border-radius: 15px;
+    color: white;
+    padding: 5px 16px;
+    float: right;
+    margin-top: 1vh;
+}
+
+#community-post-info{
+    word-wrap: break-word !important;
+    white-space: normal;
+    overflow-wrap: break-word;
+}

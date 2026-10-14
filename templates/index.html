@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Plant Wellness</title>
+    <link href="/static/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/css/style.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="shortcut icon" href="../static/images/logo.png" type="image/x-icon">
+    <link rel="stylesheet" href="/static/css/prototype-polish.css">
+    <link rel="stylesheet" href="/static/css/plantwellness-pipeline.css">
+</head>
+
+<body>
+    <div id="loader"></div>
+    <div id="home_container">
+            <nav class="navbar navbar-expand-lg navbar-light shadow-sm">
+                <div class="container">
+                    <a class="navbar-brand" href="/">
+                        <img src="../static/images/logo.png" style="margin-bottom: 0.5vh; height: 40px; width: 40px;">
+                        <span class="ml-2">Plant Wellness</span>
+                    </a>
+                    <button class="navbar-toggler" style="background-color: white;" type="button" data-toggle="collapse" data-target="#navbarNav"
+                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarNav">
+                        <ul class="navbar-nav ml-auto align-items-center">
+                            <li class="nav-item">
+                                <a class="nav-link active" href="/">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/community">Community</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/pricing">Pricing</a>
+                            </li>
+                            <li class="nav-item authLink" style="display: none;">
+                                <a class="nav-link" href="/login">Login</a>
+                            </li>
+                            <li class="nav-item authLink" style="display: none;">
+                                <a class="nav-link" href="/signup">Signup</a>
+                            </li>
+                            <li class="nav-item dropdown" id="more-dropdown" style="display: none;">
+                                <a class="nav-link dropdown-toggle" href="#" id="moreDropdown" role="button"
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    More
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="moreDropdown">
+                                    <a class="dropdown-item" href="/contact">Contact Us</a>
+                                    <a class="dropdown-item" style="border-top: 1px solid #8080803b;" href="/t&c">Terms & Conditions</a>
+                                </div>
+                            </li>
+                            <li class="nav-item moreLink" style="display: none;">
+                                <a class="nav-link" href="/contact">Contact Us</a>
+                            </li>
+                            <li class="nav-item moreLink" style="display: none;">
+                                <a class="nav-link" href="/t&c">Terms & Conditions</a>
+                            </li>
+                            <li class="nav-item dropdown" id="user-dropdown" style="display: none;">
+                                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <img src="/static/images/user profile pictures/default-profile-picture.png"
+                                        class="rounded-circle" id="profile-pic-preview">
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
+                                    <a class="dropdown-item" href="/dashboard">Dashboard</a>
+                                    <a class="dropdown-item" style="border-top: 1px solid #8080803b;" href="#" id="logout">Logout</a>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+
+        
+            <div id="home_social_media_container">
+                <div id="home_social_media_links">
+                    <li class="list-group-items">
+                        <a href="https://www.facebook.com/profile.php?id=61569472762222" target="_blank">
+                            <i class="fa-brands fa-facebook fa-lg"></i>
+                        </a>
+                    </li>
+                    <li class="list-group-items">
+                        <a href="https://www.instagram.com/plant__wellness/" target="_blank">
+                            <i class="fa-brands fa-instagram fa-lg"></i>
+                        </a>
+                    </li>
+                    <li class="list-group-items">
+                        <a href="https://x.com/plant_wellness" target="_blank">
+                            <i class="fa-brands fa-x fa-lg"></i>
+                        </a>
+                    </li>
+                </div>
+                
+                <div style="text-align: center;">
+                    <div class="vertical-line"></div>
+                    <h5>Follow Us</h5>
+                </div>
+            </div>
+            <main class="container" style="width: auto;">
+                <div class="row" style="display: block;">
+                    <div class="col-lg-6 col-md-8" id="home_content_container">
+                        <div style="width: fit-content; text-align: right;">
+                            <span>with <span>Ai</span></span>
+                            <h1>Identify Plant Diseases</h1>
+                        </div>
+                        <p class="text-[#33621c]">Upload an image of a plant leaf to get insights into potential diseases.</p>
+                        <form id="upload-file" method="post" action="/" enctype="multipart/form-data">
+                            <div class="form-group">
+                                <label for="fileUpload" class="custom-file-upload">
+                                    <i class="fas fa-cloud-upload-alt"></i> Choose Leaf Image
+                                </label>
+                                <input type="file" name="file" class="form-control-file" id="fileUpload"
+                                    accept=".png, .jpg, .jpeg, .webp" required>
+                                <div id="fileName" class="mt-2 text-muted pw-upload-filename">No file chosen</div>
+                                <input type="text" hidden name="diagnosis-image-type" id="diagnosis-image-type-id">
+                            </div>
+        
+                            <div class="form-check mt-4">
+                                <input type="checkbox" checked class="form-check-input" id="termsCheckbox">
+                                <label class="form-check-label" for="termsCheckbox" style="width: fit-content;">
+                                    <span class="custom-checkbox"></span>
+                                    Accept Terms & Conditions
+                                </label>
+                            </div>
+                        </form>
+                        <button class="btn btn-lg mt-3" id="select-type" disabled>Select Type</button>
+                    </div>
+                </div>
+            </main>
+
+
+    </div>
+    <div id="select-type-popup-container" class="popup-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="crop-picker-title" inert>
+        <div class="pw-crop-panel" role="document">
+            <button type="button" class="pw-modal-close" id="close-crop-picker" aria-label="Close crop selection"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+            <div class="pw-modal-eyebrow"><span class="pw-eyebrow-icon"><i class="fas fa-leaf" aria-hidden="true"></i></span> PLANTWELLNESS DIAGNOSIS</div>
+            <h2 id="crop-picker-title">Which crop are we checking?</h2>
+            <p class="pw-modal-subtitle">Choose the plant shown in your photo for a more relevant diagnosis.</p>
+            <label class="pw-crop-label" for="diagnosis-crop-select">Select a supported crop <span>14 crops</span></label>
+            <select id="diagnosis-crop-select" class="form-control pw-native-crop-select" required aria-label="Supported crop">
+                <option value="">Choose a crop</option>
+                <option>Apple</option><option>Blueberry</option><option>Cherry (including sour)</option>
+                <option>Corn (maize)</option><option>Grape</option><option>Orange</option><option>Peach</option>
+                <option>Pepper, bell</option><option>Potato</option><option>Raspberry</option><option>Soybean</option>
+                <option>Squash</option><option>Strawberry</option><option>Tomato</option>
+            </select>
+            <div id="crop-choice-grid" class="pw-crop-grid" role="group" aria-label="Choose a crop">
+                <button type="button" class="pw-crop-option" data-crop="Apple"><span class="pw-crop-emoji">🍎</span><span>Apple</span></button>
+                <button type="button" class="pw-crop-option" data-crop="Blueberry"><span class="pw-crop-emoji">🫐</span><span>Blueberry</span></button>
+                <button type="button" class="pw-crop-option" data-crop="Cherry (including sour)"><span class="pw-crop-emoji">🍒</span><span>Cherry</span></button>
+                <button type="button" class="pw-crop-option" data-crop="Corn (maize)"><span class="pw-crop-emoji">🌽</span><span>Corn</span></button>
+                <button type="button" class="pw-crop-option" data-crop="Grape"><span class="pw-crop-emoji">🍇</span><span>Grape</span></button>
+                <button type="button" class="pw-crop-option" data-crop="Orange"><span class="pw-crop-emoji">🍊</span><span>Orange</span></button>
+                <button type="button" class="pw-crop-option" data-crop="Peach"><span class="pw-crop-emoji">🍑</span><span>Peach</span></button>
+                <button type="button" class="pw-crop-option" data-crop="Pepper, bell"><span class="pw-crop-emoji">🫑</span><span>Bell pepper</span></button>
+                <button type="button" class="pw-crop-option" data-crop="Potato"><span class="pw-crop-emoji">🥔</span><span>Potato</span></button>
+                <button type="button" class="pw-crop-option" data-crop="Raspberry"><span class="pw-crop-emoji pw-raspberry-icon" aria-hidden="true"><svg viewBox="0 0 40 40" role="img"><g fill="#c52b56"><circle cx="13" cy="14" r="5"/><circle cx="21" cy="12" r="5"/><circle cx="28" cy="17" r="5"/><circle cx="11" cy="22" r="5"/><circle cx="19" cy="21" r="5"/><circle cx="26" cy="25" r="5"/><circle cx="16" cy="29" r="5"/><circle cx="23" cy="31" r="4"/></g><path d="M19 8 Q17 3 12 5 Q15 10 19 8 M20 8 Q25 2 29 5 Q26 10 20 8" fill="#4c8a35"/><path d="M20 7 L22 3" stroke="#4c8a35" stroke-width="2" stroke-linecap="round"/></svg></span><span>Raspberry</span></button>
+                <button type="button" class="pw-crop-option" data-crop="Soybean"><span class="pw-crop-emoji">🌱</span><span>Soybean</span></button>
+                <button type="button" class="pw-crop-option" data-crop="Squash"><span class="pw-crop-emoji">🎃</span><span>Squash</span></button>
+                <button type="button" class="pw-crop-option" data-crop="Strawberry"><span class="pw-crop-emoji">🍓</span><span>Strawberry</span></button>
+                <button type="button" class="pw-crop-option" data-crop="Tomato"><span class="pw-crop-emoji">🍅</span><span>Tomato</span></button>
+            </div>
+            <div class="pw-upload-summary"><div class="pw-upload-summary-icon"><i class="fas fa-image" aria-hidden="true"></i></div><div><strong>Photo preview</strong><span>Make sure the leaf is clear and well lit.</span></div></div>
+            <div id="diagnosis-preview-wrap" class="pw-preview-frame" hidden><img id="diagnosis-preview" alt="Preview of uploaded leaf image" class="pw-upload-preview"></div>
+            <div id="diagnosis-status" class="pw-diagnosis-status" role="status" aria-live="polite"></div>
+            <button class="btn btn-lg pw-primary-button" id="btn-predict" type="button" disabled><span>Diagnose leaf</span><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+            <p class="pw-modal-footnote"><i class="fas fa-shield-leaf" aria-hidden="true"></i> Image-based guidance can be uncertain. Confirm results before treatment.</p>
+        </div>
+    </div>
+
+    <section id="live-diagnosis-results" class="container my-4" hidden aria-live="polite">
+        <div class="pw-result-card mx-auto p-3 p-md-4">
+            <h2 class="h4">Diagnosis result</h2>
+            <img id="live-result-image" alt="Your uploaded leaf" class="img-fluid rounded pw-result-image">
+            <h3 id="live-result-disease" class="h5 mt-3"></h3>
+            <p id="live-result-confidence" class="text-muted"></p>
+            <div id="live-result-top-predictions" class="pw-predictions"></div>
+            <div id="live-result-advice" class="mt-3"></div>
+            <div class="pw-feedback mt-4" id="live-feedback-section">
+                <p class="pw-feedback-title">Was this diagnosis helpful?</p>
+                <div class="pw-feedback-options" role="group" aria-label="Rate this diagnosis">
+                    <button type="button" class="pw-feedback-option" data-feedback="happy" aria-label="Helpful">😊<span>Helpful</span></button>
+                    <button type="button" class="pw-feedback-option" data-feedback="neutral" aria-label="Somewhat helpful">😐<span>Okay</span></button>
+                    <button type="button" class="pw-feedback-option" data-feedback="sad" aria-label="Not helpful">😕<span>Not helpful</span></button>
+                </div>
+                <p class="pw-feedback-message" id="live-feedback-message" aria-live="polite"></p>
+            </div>
+
+        </div>
+    </section>
+
+    <% if (predicted_error) { %>
+    <div id="popup-container" class="popup-overlay d-flex justify-content-center align-items-center" role="alertdialog" aria-modal="true" aria-labelledby="predicted-error">
+        <div class="popup-content col-lg-6 col-md-8 col-sm-10 p-4 rounded shadow-lg bg-white position-relative">
+            <button type="button" class="close-button position-absolute" aria-label="Close">&times;</button>
+            <div class="text-center">
+                <div class="pw-popup-icon pw-popup-icon-error"><i class="fas fa-triangle-exclamation"></i></div>
+                <h3 id="predicted-error" class="mb-3">Unable to complete diagnosis</h3>
+                <p class="mb-0"><%= predicted_error %></p>
+            </div>
+        </div>
+    </div>
+    <% } %>
+
+    <% if (disease_info) { %>
+    <div class="row justify-content-center" id="Content-Container">
+        <div class="col-lg-6 col-md-8 blur-background">
+            <div id="predicted-label" class="mb-5">
+                <% if (uploaded_image_url) { %>
+                <img id="uploaded-image" src="<%= uploaded_image_url %>" alt="Uploaded leaf image"
+                    style="display:block; width: min(100%, 320px); height: 260px; object-fit: cover; margin: 0 auto 18px; border-radius: 16px; border: 1px solid rgba(255,255,255,.35);">
+                <% } %>
+                <div class="pw-result-heading">Diagnosis result</div>
+                <div id="disease" class="pw-result-disease"><%= predicted_label %></div>
+                <% if (prediction_confidence !== null && prediction_confidence !== undefined) { %>
+                <div class="pw-result-note">Model confidence for this image: <strong><%= prediction_confidence %>%</strong>. This is not the same as real-world accuracy.</div>
+                <% } %>
+
+                <% if (Array.isArray(predicted_images_urls) && predicted_images_urls.length) { %>
+                <div id="imageCarousel" class="carousel slide" data-ride="carousel">
+                    <div class="carousel-inner">
+                        <% predicted_images_urls.forEach(function(image_url, index) { %>
+                        <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
+                            <img src="<%= image_url %>" class="d-block w-100 carousel-img" alt="Reference image">
+                        </div>
+                        <% }); %>
+                    </div>
+                    <a class="carousel-control-prev" href="#imageCarousel" role="button" data-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="sr-only">Previous</span></a>
+                    <a class="carousel-control-next" href="#imageCarousel" role="button" data-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="sr-only">Next</span></a>
+                </div>
+                <% } %>
+            </div>
+
+            <div id="disease-info" class="text-left mt-3">
+                <%- disease_info %>
+            </div>
+
+            <div class="feedback-section mt-4 text-center" id="feedback-section">
+                <h4 class="feedback-heading">How useful was this diagnosis?</h4>
+                <form id="feedback-form" class="mt-3">
+                    <div class="emoji-options d-flex justify-content-center">
+                        <label class="emoji-label mx-3"><input type="radio" name="feedback" value="happy"><div class="emoji-container" data-feedback="happy">😊</div></label>
+                        <label class="emoji-label mx-3"><input type="radio" name="feedback" value="neutral"><div class="emoji-container" data-feedback="neutral">😐</div></label>
+                        <label class="emoji-label mx-3"><input type="radio" name="feedback" value="sad"><div class="emoji-container" data-feedback="sad">😕</div></label>
+                    </div>
+                </form>
+                <div id="feedback-message" class="mt-4">Thank you for your feedback!</div>
+            </div>
+
+            <footer id="ModelResponseFooter">
+                <p>AI-generated guidance may be incomplete. Confirm important treatment decisions before acting.</p>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // Safely dismiss only the initial page overlay on server-rendered diagnosis results.
+        // The animated plant preloader is activated separately during live diagnosis requests.
+        const initialLoader = document.getElementById('loader');
+        if (initialLoader) initialLoader.style.display = 'none';
+        const plantPreloader = document.getElementById('preloader-container');
+        if (plantPreloader) {
+            plantPreloader.style.display = 'none';
+            plantPreloader.setAttribute('aria-hidden', 'true');
+        }
+    </script>
+    <% } %>
+
+    <div class="pw-diagnosis-loading" id="preloader-container" style="display: none;" aria-hidden="true" role="status" aria-live="polite" aria-label="Analyzing your plant image">
+        <span class="pw-diagnosis-spinner" aria-hidden="true"></span>
+        <p class="pw-diagnosis-loading-message">Analyzing your leaf…</p>
+    </div>
+    
+    <script src="/static/js/jquery.min.js"></script>
+    <script src="/static/js/bootstrap.bundle.min.js"></script>
+    <script src="/runtime-config.js"></script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/preloader.js"></script>
+    <script src="/static/js/plantwellness-pipeline.js"></script>
+</body>
+
+</html>

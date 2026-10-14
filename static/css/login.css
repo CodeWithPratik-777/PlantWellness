@@ -1,0 +1,290 @@
+body {
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background-color: #f0f4f8;
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar {
+    padding: 1rem;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.btn:focus,
+.btn:active {
+    outline: none !important;
+    box-shadow: none;
+}
+
+
+.dropdown-menu-right a {
+    margin-top: 0.5vh;
+}
+
+#loader {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    overflow: visible;
+    background: #ffffff url('/static/images/logo.png') no-repeat center center;
+    background-size: 7vw;
+}
+
+
+.navbar-toggler {
+    outline: none !important;
+}
+
+main.container {
+    max-width: 100%;
+    padding: 0 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: calc(100vh - 56px);
+}
+
+.card {
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    background-color: #ffffff;
+    padding: 20px;
+    width: 100%;
+    max-width: 400px;
+}
+
+.card .form-control {
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+}
+
+.card .form-control:focus {
+    border-color: #33621c;
+    box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+}
+
+#Login {
+    background-color: #33621c;
+    color: white;
+    border-radius: 8px;
+    font-size: 1rem;
+}
+
+#Verify-phone-login {
+    background-color: #33621c;
+    color: white;
+    border-radius: 8px;
+    font-size: 1rem;
+}
+
+#LoginWithPhoneNum {
+    background-color: #e0e0e0;
+    color: #796d6d;
+    font-size: 1rem;
+}
+
+#LoginWithEmail {
+    background-color: #e0e0e0;
+    color: #796d6d;
+    font-size: 1rem;
+}
+
+.dropdown-item:active {
+    background-color: transparent;
+    color: black;
+    outline: none;
+}
+
+h3 {
+    color: #2c5517;
+    font-size: 1.75rem;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.links-container {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.links-container>a {
+    color: #2c5517;
+    text-decoration: none;
+    font-weight: 500;
+    display: block;
+    margin: 5px 0;
+}
+
+.links-container>a:hover {
+    color: #33621c;
+    text-decoration: underline;
+}
+
+.forgot-password-link {
+    color: #2c5517;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.forgot-password-link:hover {
+    color: #33621c;
+    text-decoration: underline;
+}
+
+main>div>div>p>a {
+    color: #2c5517;
+}
+
+main>div>div>p>a:hover {
+    color: #2c5517;
+}
+
+#profile-pic-preview {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 9999;
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.popup-content {
+    background-color: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+    position: relative;
+    max-width: 100%;
+}
+
+.close {
+    outline: none !important;
+}
+
+.close-button {
+    border: none;
+    background: none;
+    font-size: 24px;
+    color: #333;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+}
+
+.phone-input {
+    display: flex;
+    align-items: center;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 5px;
+    background-color: #f9f9f9;
+}
+
+.country-code {
+    border: none;
+    background-color: transparent;
+    color: #333;
+    font-size: 14px;
+    padding: 0 5px;
+    outline: none;
+    width: 60px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.phone-input input {
+    border: none;
+    outline: none;
+    flex: 1;
+    padding-right: 5px;
+    padding-left: 7px;
+    font-size: 14px;
+}
+
+#login-with-phone-form{
+    display: none;
+}
+
+#phone{
+    border: none;
+    outline: none;
+    box-shadow: none;
+    background-color: transparent;
+}
+
+.country-code::after {
+    content: "▼";
+    font-size: 10px;
+    margin-left: 5px;
+}
+
+#resend-otp {
+    color: #2c5517;
+    opacity: 0.7;
+    display: none;
+    font-size: 13px;
+    margin-left: 3px;
+    margin-top: 3px;
+  }
+  
+  #resend-otp[disabled] {
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+#verify-phone-otp-div{
+    display: none;
+    margin-top: 1vh;
+}
+
+@media only screen and (max-width: 768px) {
+    #profile-pic-preview {
+        width: 45px;
+        height: 45px;
+    }
+
+    .popup-content {
+        width: 90%;
+        padding: 15px;
+    }
+
+    #loader {
+        background-size: 15vw;
+    }
+}
+
+@media screen and (max-width: 576px) {
+    .card {
+        padding: 15px;
+    }
+
+    .popup-content {
+        width: 95%;
+        padding: 10px;
+    }
+
+    h3 {
+        font-size: 1.5rem;
+    }
+}
+
+.goog-text-highlight {
+    background: none !important;
+    box-shadow: none !important;
+}

@@ -1,0 +1,51 @@
+body {
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background-color: #f0f4f8;
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar {
+    padding: 1rem;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+#userDropdown{
+    color: #2c5517;
+}
+
+.dropdown-menu-right a {
+    margin-top: 0.5vh;
+}
+
+#google_element {
+    position: fixed;
+    right: 10px;
+    bottom: 10px;
+}
+
+#user-dropdown .dropdown-menu {
+    right: 0;
+    left: auto;
+}
+
+#userDropdown {
+    color: #2c3e50;
+}
+
+@media (max-width: 768px) {
+    #navbarNav {
+        text-align: center;
+    }
+
+    #loader{
+        background-size: 15vw;
+    }
+
+    .dropdown-menu {
+        text-align: center;
+    }
+}

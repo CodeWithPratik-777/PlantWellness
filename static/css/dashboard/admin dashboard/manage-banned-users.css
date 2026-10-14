@@ -1,0 +1,23 @@
+.unban-btn,.view-ban-reason-btn{
+    color: #1f511c;
+  }
+
+  #manage-band-user-container{
+    width: -webkit-fill-available;
+    margin: 0vh 1rem;
+}
+
+#user-search-input{
+  margin: 0vh 0.5vw;
+  border-radius: 25px;
+  outline: none;
+  padding: 9px;
+  padding-left: 20px;
+  margin-bottom: 2vh;
+  border: 1px solid #33621c;
+}
+
+#user-search-input:focus,#user-search-input:active {
+  outline: none !important;
+  box-shadow: none;
+}

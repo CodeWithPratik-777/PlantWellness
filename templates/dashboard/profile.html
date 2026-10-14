@@ -1,0 +1,53 @@
+<h2>Profile</h2>
+<hr>
+<div class="container mt-2">
+    <div class="row justify-content-center mt-4">
+        <div class="col-12 mb-4">
+            <div class="p-3 border rounded">
+                <h4>Change Username</h4>
+                <form id="change-username-form">
+                    <div class="form-group">
+                        <label for="current-username">Current Username</label>
+                        <div id="current-username" class="form-control" disabled>loading...</div>
+                    </div>
+                    <div class="form-group mt-3">
+                        <label for="new-username">New Username</label>
+                        <input type="text" id="new-username" class="form-control" placeholder="Enter new username">
+                        <div class="form-text invalid-feedback">
+                            Ensure your username has a minimum of 2 characters and a maximum of 15, no spaces, and does not start with a number.
+                        </div>
+                    </div>
+                    <button type="submit" class="btn mt-3" id="update-username">Update Username</button>
+
+                </form>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="p-3 border rounded">
+                <h4>Change Profile Picture</h4>
+                <div class="text-center mb-3">
+                    <img src="/static/images/user profile pictures/default-profile-picture.png" 
+                    id="profile-pic-preview" class="rounded-circle img-fluid">               
+                </div>
+                <form id="change-profile-pic-form" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="profile-pic">Upload New Profile Picture</label>
+                        <input type="file" name="file" class="form-control-file" id="profile-pic" accept=".png, .jpg, .jpeg" required>
+                    </div>
+                    <button type="submit" class="btn mt-3" id="update-profile-picture">Update Profile Picture</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="loading">
+    <div class="spinner"></div>
+</div>
+
+
+
+
+
+

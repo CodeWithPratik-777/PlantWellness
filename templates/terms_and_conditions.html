@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms & Conditions - Plant Wellness</title>
+    <link href="/static/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/css/terms_and_conditions.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="shortcut icon" href="../static/images/logo.png" type="image/x-icon">
+    <link rel="stylesheet" href="/static/css/prototype-polish.css">
+</head>
+<body>
+    <div id="loader"></div>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <img src="../static/images/logo.png" style="margin-bottom: 0.5vh; height: 40px; width: 40px;">
+                <span class="ml-2">Plant Wellness</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/community">Community</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/pricing">Pricing</a>
+                    </li>
+                    <li class="nav-item authLink" style="display: none;">
+                        <a class="nav-link" href="/login">Login</a>
+                    </li>
+                    <li class="nav-item authLink" style="display: none;">
+                        <a class="nav-link" href="/signup">Signup</a>
+                    </li>
+                    <li class="nav-item dropdown" id="more-dropdown" style="display: none;">
+                        <a class="nav-link dropdown-toggle" href="#" id="moreDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            More
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="moreDropdown">
+                            <a class="dropdown-item" href="/contact">Contact Us</a>
+                            <a class="dropdown-item" style="border-top: 1px solid #8080803b;" href="/t&c">Terms & Conditions</a>
+                        </div>
+                    </li>
+                    <li class="nav-item moreLink" style="display: none;">
+                        <a class="nav-link" href="/contact">Contact Us</a>
+                    </li>
+                    <li class="nav-item moreLink" style="display: none;">
+                        <a class="nav-link active" href="/t&c">Terms & Conditions</a>
+                    </li>
+                    <li class="nav-item dropdown" id="user-dropdown" style="display: none;">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <img src="/static/images/user profile pictures/default-profile-picture.png" class="rounded-circle" id="profile-pic-preview">
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
+                            <a class="dropdown-item" href="/dashboard">Dashboard</a>
+                            <a class="dropdown-item" href="#" style="border-top: 1px solid #8080803b;" id="logout">Logout</a>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <style>
+      .terms-page{max-width:900px;width:calc(100% - 32px);margin:42px auto 64px;padding:clamp(22px,4vw,44px);background:#fff;border:1px solid #e2e9df;border-radius:18px;box-shadow:0 12px 36px rgba(28,65,23,.08);color:#344238;line-height:1.75}
+      .terms-page h1{color:#285b1e;font-size:clamp(1.8rem,4vw,2.45rem);margin:0 0 8px;line-height:1.2}
+      .terms-page .intro{font-size:1.05rem;color:#68766a;margin:0 0 28px}
+      .terms-page h2{font-size:1.25rem;color:#285b1e;margin:30px 0 10px;padding-bottom:8px;border-bottom:1px solid #e6eee2}
+      .terms-page h3{font-size:1.03rem;color:#344238;margin:18px 0 6px}
+      .terms-page p{margin:0 0 12px}
+      .terms-page ul{padding-left:1.35rem;margin:8px 0 16px}
+      .terms-page li{padding-left:3px;margin:5px 0}
+      .terms-page .notice{background:#f2f8ef;border-left:4px solid #39752b;padding:14px 16px;border-radius:8px;margin:16px 0}
+      .terms-page .class-list{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:12px 0 18px}
+      .terms-page .class-list li{margin:0;background:#f1f6ee;border:1px solid #dce9d6;color:#2f6125;border-radius:7px;padding:5px 10px;font-size:.93rem}
+      @media(max-width:576px){.terms-page{width:calc(100% - 20px);margin:18px auto 36px;padding:20px 17px;border-radius:12px}.terms-page h2{font-size:1.15rem}}
+    </style>
+    <main class="terms-page" aria-labelledby="terms-title">
+      <h1 id="terms-title">Terms &amp; Conditions</h1>
+      <p class="intro">Please read these terms before using Plant Wellness. They explain what the crop-disease prediction service can and cannot do.</p>
+
+      <h2>1. Plant disease prediction</h2>
+      <p>Plant Wellness analyzes submitted plant or leaf images and returns a predicted crop condition from its supported model classes. Depending on the model output, the result may identify a disease or indicate a healthy class. Results are predictions—not a laboratory diagnosis or a guarantee that the identified condition is correct.</p>
+      <div class="notice"><strong>Important:</strong> Image quality, lighting, leaf age, similar-looking symptoms, and crops or diseases outside the model's training classes can affect predictions. Confirm uncertain or serious cases with a qualified agricultural officer or plant pathologist before taking action.</div>
+
+      <h2>2. Supported crop names and prediction labels</h2>
+      <p>The model's supported crop set includes the following crops. The exact classes available depend on the deployed model and its label file.</p>
+      <ul class="class-list">
+        <li>Apple</li><li>Cassava</li><li>Cherry</li><li>Chili</li><li>Coffee</li><li>Corn</li><li>Cucumber</li><li>Guava</li><li>Grape</li><li>Jamun</li><li>Lemon</li><li>Mango</li><li>Peach</li><li>Bell Pepper</li><li>Pomegranate</li><li>Potato</li><li>Rice</li><li>Soybean</li><li>Strawberry</li><li>Sugarcane</li><li>Tea</li><li>Tomato</li><li>Wheat</li>
+      </ul>
+      <p>Predictions are displayed as a crop name together with the predicted condition or disease name, for example <strong>Apple — Black Rot</strong> or <strong>Cherry — Healthy</strong>. The examples illustrate the output format; they do not promise that every disease class is supported for every crop. The model's deployed class-label file is the source of truth for exact output names.</p>
+
+      <h2>3. Treatment and recovery guidance</h2>
+      <p>AI-generated treatment, prevention, and recovery suggestions are general informational guidance. They may not be suitable for every crop variety, growth stage, region, or severity level, and cannot guarantee recovery.</p>
+      <ul>
+        <li>Inspect the plant and compare symptoms with trusted agricultural guidance before treatment.</li>
+        <li>Follow local agricultural regulations and the product label for any pesticide or fungicide; never rely on an AI response for dosage instructions alone.</li>
+        <li>Seek qualified local advice for severe, spreading, or uncertain disease symptoms.</li>
+      </ul>
+
+      <h2>4. Location and weather information</h2>
+      <p>If you grant location permission, Plant Wellness may use the provided coordinates to estimate your locality and retrieve weather information from third-party services to contextualize crop-care guidance. Location sharing is optional. If permission is denied or location/weather services fail, general guidance may be provided instead. Weather data can be delayed, approximate, or different from conditions on your farm.</p>
+
+      <h2>5. Soil analysis, Agro-AI, and community content</h2>
+      <p>Soil-image analysis and Agro-AI responses are estimates based on the submitted information and available services; they are not a substitute for laboratory soil testing or professional advice. Community posts and comments reflect their authors' views and are not verified agricultural recommendations. Use the report feature for content you believe violates community rules.</p>
+
+      <h2>6. Images, privacy, and feedback</h2>
+      <p>Only upload images you have the right to use. Avoid including personal, confidential, or identifying information in images or messages. Information submitted to the service may be processed to provide predictions, save your history, respond to requests, and handle feedback in accordance with the application's privacy practices. Diagnosis feedback may be associated with a prediction to help evaluate service quality.</p>
+
+      <h2>7. Plans, demo payments, and Premium activation</h2>
+      <p>Plant Wellness may display Free and Premium plans with different features or usage limits. The plan details shown on the Pricing page describe the application's current configuration and may change.</p>
+      <div class="notice"><strong>Important payment disclosure:</strong> The current phone/UPI payment flow is a demonstration, not a live payment gateway. The payment page may ask you to submit or view a payment screenshot as part of the demo verification flow. Uploading a screenshot or completing these demo steps does not, by itself, prove that a real payment was received or settled.</div>
+      <ul>
+        <li><strong>No live payment processing:</strong> Unless the application explicitly states otherwise, this demo flow is not connected to a verified payment processor and does not independently charge, transfer, or settle money.</li>
+        <li><strong>Demo Premium access:</strong> Premium status activated through this demonstration is for testing or demonstration purposes only. It must not be represented as proof of a paid subscription or successful real-world transaction.</li>
+        <li><strong>Do not send sensitive payment information:</strong> Never share your UPI PIN, banking password, card PIN, OTP, or other authentication credentials. A payment screenshot should hide account details and transaction information that are not necessary for the demo.</li>
+        <li><strong>Real purchases:</strong> Do not make a real payment based solely on this demo screen. A live purchase should only be offered after a secure payment provider, transaction verification, and clear confirmation/receipt process have been implemented.</li>
+        <li><strong>Plan limits:</strong> Features and usage limits depend on the plan recorded for the account. A displayed Premium label in this demo is not a guarantee of payment settlement, refund eligibility, or a legally binding subscription.</li>
+      </ul>
+      <p>Any future live payment feature will be subject to the payment provider's terms and applicable law. These terms do not promise refunds or other payment outcomes for a real transaction that this demo flow does not process.</p>
+
+      <h2>8. Service availability and limitations</h2>
+      <p>We aim to keep Plant Wellness available and useful, but do not guarantee uninterrupted access, error-free results, or the availability of third-party AI, weather, news, or other APIs. Features may be temporarily unavailable during maintenance or when an external service reaches its limits.</p>
+
+      <h2>9. Acceptable use</h2>
+      <p>Do not misuse the service, attempt to bypass account or plan limits, upload unlawful content, abuse other community members, or submit repeated reports to harass users. We may restrict access where necessary to protect the service and its community.</p>
+
+      <h2>10. Acceptance of these terms</h2>
+      <p>By using Plant Wellness, you acknowledge that you have read and understood these terms. If you do not agree, please discontinue use of the service.</p>
+    </main>
+<script src="/static/js/preloader.js"></script>
+    <script src="/static/js/jquery.min.js"></script>
+    <script src="/static/js/bootstrap.bundle.min.js"></script>
+    <script src="/runtime-config.js"></script>
+    <script src="/static/js/auth.js"></script>
+</body>
+</html>

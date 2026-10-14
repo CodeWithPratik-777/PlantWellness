@@ -1,0 +1,215 @@
+#manage-user-container{
+  width: -webkit-fill-available;
+}
+
+
+
+.inbox-content {
+  display: flex;
+  flex: 1;
+  background-color: #fff;
+  padding: 15px;
+}
+
+.user-list-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.message-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease-in-out;
+}
+
+.inbox-message-card {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 15px;
+  margin: 10px 0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+.inbox-message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sender {
+  font-weight: bold;
+}
+
+.date {
+  color: #999;
+  font-size: 0.9em;
+}
+
+.message-body {
+  margin: 10px 0;
+}
+
+.message-snippet {
+  color: #555;
+}
+
+.inbox-delete-btn{
+  background-color: #33621ce6;
+  color: white;
+  border: none;
+  border-radius: 19px;
+  padding: 8px 24px;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.sender {
+  font-weight: bold; 
+  color: #333;
+}
+
+.inbox-view-btn{
+  margin-right: 0.1vw;
+  background-color: #33621ce6;
+  color: white;
+  border: none;
+  border-radius: 19px;
+  padding: 8px 24px;
+  cursor: pointer;
+  width: fit-content;
+}
+
+
+.user-avatar {
+  flex-shrink: 0;
+  margin-right: 15px;
+}
+
+.user-avatar img {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px solid #e0e0e0;
+  object-fit: cover;
+}
+
+.user-details {
+  flex-grow: 1;
+}
+
+.user-name {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 5px;
+  color: #333;
+}
+
+.user-email {
+  font-size: 14px;
+  color: #777;
+}
+
+.user-email a {
+  color: #33621c;
+}
+
+.user-actions {
+  display: flex;
+  gap: 10px;
+  margin-left: 1rem;
+}
+
+.user-actions .btn {
+  background-color: transparent;
+  border: none;
+  padding: 8px;
+  font-size: 18px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-delete,
+.btn-ban,
+.send-message-btn,.view-inbox-btn,.view-history-btn,.view-history-details-btn{
+  color: #1f511c;
+}
+
+.custom-progress-bar {
+  background-color: #33621c; 
+}
+
+#send-message-btn,#ban-user-btn,#send-message-all-btn,#send-message-to-all-btn{
+  background-color: #33621c;
+  color: white;
+}
+
+
+#user-search-input{
+  margin: 0vh 0.5vw;
+  border-radius: 25px;
+  outline: none;
+  padding: 9px;
+  padding-left: 20px;
+  margin-bottom: 2vh;
+  border: 1px solid #33621c;
+}
+
+#user-search-input:focus,#user-search-input:active {
+  outline: none !important;
+  box-shadow: none;
+}
+
+@media (max-width: 768px) {
+  .user-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .user-avatar {
+    margin-bottom: 15px;
+  }
+
+  .user-details {
+    margin-bottom: 10px;
+  }
+
+  .user-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  #sendMessageModal .modal-dialog,#banUserModal .modal-dialog{
+    max-width: 95%;
+  }
+}
+
+
+@media (min-width: 768px) and (max-width: 1200px) {
+
+  .modal-dialog,
+  #sendMessageModal .modal-dialog,#banUserModal .modal-dialog {
+    max-width: 85%;
+  }
+}
+
+
+@media (min-width: 1200px) {
+
+  .modal-dialog,
+  #sendMessageModal .modal-dialog,#banUserModal .modal-dialog{
+    max-width: 55%;
+  }
+}

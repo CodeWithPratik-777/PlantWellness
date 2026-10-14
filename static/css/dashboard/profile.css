@@ -1,0 +1,31 @@
+#profile-pic-preview {
+    width: 150px;         
+    height: 150px;        
+    border-radius: 50%;  
+    outline: none; 
+    object-fit: cover;    
+}
+
+@media (max-width: 1000px) { 
+    #profile-pic-preview {
+        width: 130px;     
+        height: 130px;    
+    }
+}
+
+#profile-pic{
+    width: auto;
+}
+
+#update-profile-picture,#update-username{
+    background-color: #33621c;
+    color: white;
+    width: auto;
+}
+
+
+@media (max-width: 768px) {
+    #update-profile-picture,#update-username{
+        width: -webkit-fill-available;
+    }
+}
